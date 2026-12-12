@@ -1,0 +1,53 @@
+{
+  "brand": {
+    "name": "Craft Marketplace",
+    "tagline": "Story-first Indian craftsmanship"
+  },
+  "nav": {
+    "skipToContent": "Skip to main content",
+    "craftStories": "Craft Stories",
+    "shopByCategory": "Shop by Category",
+    "verifyPassport": "Verify Craft",
+    "bulkGifting": "Bulk & Gifting",
+    "artisanStudio": "Artisan Studio",
+    "about": "About",
+    "cart": "Cart"
+  },
+  "switcher": {
+    "languageLabel": "Language",
+    "currencyLabel": "Currency",
+    "inrOnlyNote": "Domestic INR"
+  },
+  "home": {
+    "badge": "Phase 0 Foundation Ready",
+    "heroTitle": "Every weave, carving, and kiln firing carries a family's living memory.",
+    "heroSubtitle": "A story-first marketplace connecting Indian karigars directly with thoughtful buyers. Explore by craft lineage or utility, verify Digital Craft Passports, and commission heirloom pieces.",
+    "ctaStories": "Explore Craft Stories",
+    "ctaCategory": "Shop by Category",
+    "mockStatusTitle": "API & Mock Switch Active",
+    "mockStatusBody": "Data flows through typed /api wrappers backed by /mocks JSON when VITE_USE_MOCK=true."
+  },
+  "footer": {
+    "mission": "Preserving regional Indian craft traditions with transparent pricing, GI provenance, and respectful AI.",
+    "exploreTitle": "Explore",
+    "trustTitle": "Trust & Verification",
+    "artisanTitle": "For Karigars & B2B",
+    "ethicalAi": "Ethical AI Charter",
+    "copyright": "Craft Marketplace. Built for Indian artisans."
+  },
+  "pages": {
+    "storiesTitle": "Craft Stories",
+    "categoryTitle": "Shop by Category",
+    "productTitle": "Craft Piece",
+    "artisanTitle": "Artisan Profile",
+    "verifyTitle": "Verify Craft Passport",
+    "bulkTitle": "Bulk & Corporate Gifting",
+    "studioTitle": "Artisan AI Studio",
+    "aboutTitle": "About Craft Marketplace",
+    "cartTitle": "Your Craft Bag",
+    "checkoutTitle": "Checkout (INR / Razorpay)",
+    "notFoundTitle": "Page not found",
+    "backHome": "Back to Home",
+    "comingInNextStep": "This section shell is wired to the /:lang router and will be populated in the upcoming phase."
+  }
+}
