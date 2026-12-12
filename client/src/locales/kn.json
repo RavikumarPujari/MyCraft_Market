@@ -1,0 +1,53 @@
+{
+  "brand": {
+    "name": "ಕ್ರಾಫ್ಟ್ ಮಾರ್ಕೆಟ್‌ಪ್ಲೇಸ್",
+    "tagline": "ಕಥೆ-ಮೊದಲು ಭಾರತೀಯ ಕರಕುಶಲತೆ"
+  },
+  "nav": {
+    "skipToContent": "ಮುಖ್ಯ ವಿಷಯಕ್ಕೆ ಹೋಗಿ",
+    "craftStories": "ಕಲೆಯ ಕಥೆಗಳು",
+    "shopByCategory": "ವರ್ಗದ ಪ್ರಕಾರ ಖರೀದಿಸಿ",
+    "verifyPassport": "ಕಲೆ ಪರಿಶೀಲಿಸಿ",
+    "bulkGifting": "ಬಲ್ಕ್ ಮತ್ತು ಉಡುಗೊರೆ",
+    "artisanStudio": "ಕಲಾವಿದರ ಸ್ಟುಡಿಯೋ",
+    "about": "ನಮ್ಮ ಬಗ್ಗೆ",
+    "cart": "ಬ್ಯಾಗ್"
+  },
+  "switcher": {
+    "languageLabel": "ಭಾಷೆ",
+    "currencyLabel": "ಕರೆನ್ಸಿ",
+    "inrOnlyNote": "ದೇಶೀಯ INR"
+  },
+  "home": {
+    "badge": "ಹಂತ 0 ಅಡಿಪಾಯ ಸಿದ್ಧ",
+    "heroTitle": "ಪ್ರತಿ ನೇಯ್ಗೆ, ಕೆತ್ತನೆ ಮತ್ತು ಕುಂಬಾರಿಕೆಯಲ್ಲೂ ಒಂದು ಕುಟುಂಬದ ಜೀವಂತ ನೆನಪಿದೆ.",
+    "heroSubtitle": "ಭಾರತೀಯ ಕುಶಲಕರ್ಮಿಗಳನ್ನು ನೇರವಾಗಿ ಖರೀದಿದಾರರೊಂದಿಗೆ ಸಂಪರ್ಕಿಸುವ ಕಥೆ-ಆಧಾರಿತ ಮಾರುಕಟ್ಟೆ.",
+    "ctaStories": "ಕಲೆಯ ಕಥೆಗಳನ್ನು ನೋಡಿ",
+    "ctaCategory": "ವರ್ಗದ ಪ್ರಕಾರ ಖರೀದಿಸಿ",
+    "mockStatusTitle": "API ಮತ್ತು ಮಾಕ್ ಸ್ವಿಚ್ ಸಕ್ರಿಯವಾಗಿದೆ",
+    "mockStatusBody": "VITE_USE_MOCK=true ಇರುವಾಗ ಡೇಟಾ /mocks JSON ನಿಂದ ಬರುತ್ತದೆ."
+  },
+  "footer": {
+    "mission": "ಪಾರದರ್ಶಕ ಬೆಲೆ, GI ಮೂಲ ಮತ್ತು ನೈತಿಕ AI ಮೂಲಕ ಪ್ರಾದೇಶಿಕ ಭಾರತೀಯ ಕರಕುಶಲ ಪರಂಪರೆಯನ್ನು ಸಂರಕ್ಷಿಸುವುದು.",
+    "exploreTitle": "ಅನ್ವೇಷಿಸಿ",
+    "trustTitle": "ನಂಬಿಕೆ ಮತ್ತು ಪರಿಶೀಲನೆ",
+    "artisanTitle": "ಕಲಾವಿದರು ಮತ್ತು B2B ಗಾಗಿ",
+    "ethicalAi": "ನೈತಿಕ AI ಸನ್ನದು",
+    "copyright": "ಕ್ರಾಫ್ಟ್ ಮಾರ್ಕೆಟ್‌ಪ್ಲೇಸ್."
+  },
+  "pages": {
+    "storiesTitle": "ಕಲೆಯ ಕಥೆಗಳು",
+    "categoryTitle": "ವರ್ಗದ ಪ್ರಕಾರ ಖರೀದಿಸಿ",
+    "productTitle": "ಕರಕುಶಲ ಕೃತಿ",
+    "artisanTitle": "ಕಲಾವಿದರ ಪರಿಚಯ",
+    "verifyTitle": "ಡಿಜಿಟಲ್ ಪಾಸ್‌ಪೋರ್ಟ್ ಪರಿಶೀಲಿಸಿ",
+    "bulkTitle": "ಬಲ್ಕ್ ಮತ್ತು ಉಡುಗೊರೆ",
+    "studioTitle": "ಕಲಾವಿದರ AI ಸ್ಟುಡಿಯೋ",
+    "aboutTitle": "ನಮ್ಮ ಬಗ್ಗೆ",
+    "cartTitle": "ನಿಮ್ಮ ಬ್ಯಾಗ್",
+    "checkoutTitle": "ಚೆಕ್‌ಔಟ್ (INR)",
+    "notFoundTitle": "ಪುಟ ಕಂಡುಬಂದಿಲ್ಲ",
+    "backHome": "ಮುಖಪುಟಕ್ಕೆ ಹಿಂತಿರುಗಿ",
+    "comingInNextStep": "ಈ ವಿಭಾಗವು ಮುಂದಿನ ಹಂತದಲ್ಲಿ ಪೂರ್ಣಗೊಳ್ಳಲಿದೆ."
+  }
+}

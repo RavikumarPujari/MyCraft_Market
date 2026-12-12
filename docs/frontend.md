@@ -41,11 +41,11 @@ Note: if SEO becomes a blocker, Next.js is still React and can replace Vite with
 ## 3. Step-by-step plan
 
 ### Phase 0: Setup (day 1)
-- [ ] `npm create vite@latest client -- --template react-ts`
-- [ ] Add Tailwind, shadcn/ui, React Router, TanStack Query, Zustand, react-i18next, Zod, React Hook Form
-- [ ] Design tokens: earthy palette, serif for stories, sans for UI
-- [ ] Header with dual nav (**Craft Stories** and **Shop by Category**), language and currency switchers; Footer
-- [ ] ESLint, Prettier, CI
+- [x] `npm create vite@latest client -- --template react-ts`
+- [x] Add Tailwind, shadcn/ui, React Router, TanStack Query, Zustand, react-i18next, Zod, React Hook Form
+- [x] Design tokens: earthy palette, serif for stories, sans for UI
+- [x] Header with dual nav (**Craft Stories** and **Shop by Category**), language and currency switchers; Footer
+- [x] ESLint, Prettier, CI
 
 ### Phase 1: Static shell with mock JSON (week 1)
 - [ ] Home: story hero, craft spotlight, 3-step "How AI protects the craft" strip, Shop by Karigar carousel, gifting shortcuts
