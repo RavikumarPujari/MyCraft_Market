@@ -432,7 +432,136 @@ Reject an artisan (`verified: false`) with a reason and write an `AuditLog` entr
 - **Body:** `{ "reason": "Incomplete workshop details" }`
 - **Response (`200 OK`):** `{ "data": <Artisan>, "reason": "..." }`
 
-### `POST /api/admin/products/:id/approve`
-Approve a product in status `awaiting_admin` to `live` and write an `AuditLog` entry.
+### `POST /api/admin/products/:id/approve` *(CHANGED in Step 4)*
+Approve a product in status `awaiting_admin` to `live`. Inside a single MongoDB transaction, creates a `Passport` (if none exists) with duplicate check + initial `registered` and `duplicate_*` `ProvenanceEvent`s, sets product `status: "live"`, and writes an `AuditLog` entry.
 - **Auth:** Bearer JWT (role `admin`)
-- **Response (`200 OK`):** `{ "data": { "id": "675a...", "slug": "...", "status": "live" } }`
+- **Response (`200 OK`):**
+```json
+{
+  "data": {
+    "id": "675a...",
+    "slug": "...",
+    "status": "live",
+    "passportId": "675a...",
+    "publicCode": "SYEWHE3HW8",
+    "duplicateFlag": "clear"
+  }
+}
+```
+
+---
+
+## Step 4 — Provenance & Anti-Duplication
+
+### `GET /api/verify/:code`
+Public passport verification endpoint. Never reveals duplicate scores, matched products, or other artisans' data. If flagged, returns `verificationStatus: "under_review"`.
+
+- **Auth:** None
+- **Path params:** `code` (string, e.g. `SYEWHE3HW8` or `CM-20260001`)
+- **Query params:** `lang` (`en` | `hi` | `kn` | `ta`, default `en`)
+- **Response (`200 OK`):**
+```json
+{
+  "data": {
+    "publicCode": "SYEWHE3HW8",
+    "editionNo": 1,
+    "verificationStatus": "verified",
+    "contentHash": "9e8c...",
+    "registeredAt": "2026-12-12T13:17:40.000Z",
+    "chain": {
+      "valid": true,
+      "totalEvents": 2
+    },
+    "product": {
+      "slug": "jaipur-cobalt-floral-serving-bowl",
+      "title": "Cobalt Floral Blue Pottery Serving Bowl"
+    },
+    "artisan": {
+      "slug": "ramesh-kumawat",
+      "displayName": "Ramesh Kumawat"
+    },
+    "craft": {
+      "slug": "jaipur-blue-pottery",
+      "name": "Jaipur Blue Pottery",
+      "isGiTagged": true,
+      "giRegistryRef": "GI-144"
+    },
+    "region": {
+      "state": "Rajasthan",
+      "cluster": "Jaipur Blue Pottery Cluster"
+    }
+  },
+  "meta": { "lang": "en" }
+}
+```
+- **Error (`404 Not Found`):** `code: "PASSPORT_NOT_FOUND"`
+
+### `GET /api/verify/:code/qr`
+Returns a PNG QR code pointing to `${PUBLIC_WEB_URL}/verify/${code}`.
+
+- **Auth:** None
+- **Path params:** `code` (string)
+- **Response (`200 OK`):** `Content-Type: image/png` binary PNG image.
+- **Error (`404 Not Found`):** `code: "PASSPORT_NOT_FOUND"`
+
+### `GET /api/admin/passports/:id/chain`
+Inspect a passport's full hash-chained provenance events and `verifyChain` integrity check.
+
+- **Auth:** Bearer JWT (role `admin`)
+- **Path params:** `id` (`Passport` `ObjectId`)
+- **Response (`200 OK`):**
+```json
+{
+  "data": {
+    "passport": {
+      "id": "675a...",
+      "publicCode": "SYEWHE3HW8",
+      "productId": "675a...",
+      "artisanId": "675a...",
+      "editionNo": 1,
+      "contentHash": "9e8c...",
+      "duplicateFlag": "clear",
+      "createdAt": "2026-12-12T13:17:40.000Z"
+    },
+    "verification": {
+      "valid": true,
+      "totalEvents": 2
+    },
+    "events": [
+      {
+        "id": "675a...",
+        "eventType": "registered",
+        "payload": { "productSlug": "...", "editionNo": 1, "contentHash": "..." },
+        "prevHash": "GENESIS",
+        "eventHash": "a1b2...",
+        "occurredAt": "2026-12-12T13:17:40.000Z"
+      }
+    ]
+  }
+}
+```
+
+### `POST /api/admin/passports/:id/review`
+Admin review decision for a flagged passport. Updates `duplicateFlag`, appends an `admin_reviewed` provenance event, and writes an `AuditLog` entry.
+
+- **Auth:** Bearer JWT (role `admin`)
+- **Path params:** `id` (`Passport` `ObjectId`)
+- **Body:** `{ "decision": "clear" | "confirmed_copy", "reason": "Verified same artisan batch" }`
+- **Response (`200 OK`):**
+```json
+{
+  "data": {
+    "passport": {
+      "id": "675a...",
+      "publicCode": "SYEWHE3HW8",
+      "duplicateFlag": "clear"
+    },
+    "event": {
+      "id": "675a...",
+      "eventType": "admin_reviewed",
+      "eventHash": "c3d4...",
+      "occurredAt": "2026-12-12T13:17:44.000Z"
+    }
+  }
+}
+```

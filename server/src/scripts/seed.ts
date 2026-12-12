@@ -6,16 +6,15 @@ import {
   Category,
   Craft,
   ImpactSnapshot,
-  MediaEmbedding,
   Passport,
   PriceSuggestion,
   Product,
-  ProvenanceEvent,
   Region,
   User,
 } from '../models';
+import { createPassport } from '../services/provenance';
 import { encryptField, hmacSha256, normalizePhoneE164 } from '../utils/crypto';
-import { sha256Hex, stableStringify } from '../utils/hash';
+import { sha256Hex } from '../utils/hash';
 
 function deterministicMockEmbedding(seedStr: string, dim: number): number[] {
   const vec: number[] = [];
@@ -65,9 +64,20 @@ async function seed(): Promise<void> {
     );
     await Artisan.updateOne({ slug: 'ramesh-kumawat' }, { $set: { verified: true } });
 
+    // Idempotent passport backfill: if any seeded product has no passport, create via createPassport
+    const productsWithoutPassport = await Product.find({ passportId: null }).lean();
+    for (const p of productsWithoutPassport) {
+      const rawMedia = p.media?.find((m) => m.kind === 'raw_photo') ?? p.media?.[0];
+      if (rawMedia) {
+        await createPassport(String(p._id), rawMedia.storageKey, {
+          allowSyntheticBufferFallback: true,
+        });
+      }
+    }
+
     logger.info(
-      { existingProducts },
-      'Database already seeded; ensured encrypted phones and admin user',
+      { existingProducts, backfilledPassports: productsWithoutPassport.length },
+      'Database already seeded; ensured encrypted phones, admin user, and passports',
     );
     await disconnectDB();
     return;
@@ -668,62 +678,19 @@ async function seed(): Promise<void> {
           kind: 'raw_photo',
           storageKey: rawKey,
           sha256: rawHash,
-          phash: `phash_${rawHash.slice(0, 16)}`,
         },
         {
           kind: 'ai_photo',
           storageKey: aiKey,
           sha256: aiHash,
-          phash: `phash_${aiHash.slice(0, 16)}`,
         },
       ],
       price: spec.price,
       embedding: deterministicMockEmbedding(`${spec.slug}:text`, 1536),
     });
 
-    const rawMedia = product.media[0];
-    if (rawMedia?._id) {
-      await MediaEmbedding.create({
-        productId: product._id,
-        mediaId: rawMedia._id,
-        embedding: deterministicMockEmbedding(`${spec.slug}:image`, 512),
-      });
-    }
-
-    const occurredAt = new Date();
-    const publicCode = `CM-${String(2026)}${String(i + 1).padStart(4, '0')}`;
-    const contentHash = sha256Hex(
-      `${rawHash}:${spec.artisan._id.toString()}:${occurredAt.toISOString()}:${spec.slug}`,
-    );
-
-    const passport = await Passport.create({
-      publicCode,
-      productId: product._id,
-      artisanId: spec.artisan._id,
-      editionNo: 1,
-      contentHash,
-      duplicateFlag: 'clear',
-    });
-
-    product.passportId = passport._id;
-    await product.save();
-
-    const payload = {
-      productSlug: spec.slug,
-      artisanSlug: spec.artisan.slug,
-      editionNo: 1,
-      contentHash,
-    };
-    const prevHash = 'GENESIS';
-    const eventHash = sha256Hex(prevHash + stableStringify(payload));
-
-    await ProvenanceEvent.create({
-      passportId: passport._id,
-      eventType: 'PASSPORT_ISSUED',
-      payload,
-      prevHash,
-      eventHash,
-      occurredAt,
+    await createPassport(String(product._id), rawKey, {
+      allowSyntheticBufferFallback: true,
     });
 
     await PriceSuggestion.create({
