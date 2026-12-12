@@ -6,7 +6,11 @@ import { env } from './config/env';
 import { logger } from './config/logger';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { apiRateLimiter } from './middleware/rateLimit';
+import artisansRouter from './routes/artisans';
+import craftsRouter from './routes/crafts';
 import healthRouter from './routes/health';
+import productsRouter from './routes/products';
+import regionsRouter from './routes/regions';
 
 export function createApp() {
   const app = express();
@@ -41,6 +45,10 @@ export function createApp() {
 
   app.use('/api', apiRateLimiter);
   app.use('/api/health', healthRouter);
+  app.use('/api/products', productsRouter);
+  app.use('/api/artisans', artisansRouter);
+  app.use('/api/crafts', craftsRouter);
+  app.use('/api/regions', regionsRouter);
 
   app.use(notFoundHandler);
   app.use(errorHandler);
