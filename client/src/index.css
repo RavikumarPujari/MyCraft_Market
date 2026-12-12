@@ -63,3 +63,16 @@
 .skip-link {
   @apply sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-md focus:bg-primary focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-primary-foreground focus:shadow-lg;
 }
+
+@media print {
+  body {
+    background: #ffffff !important;
+    color: #111111 !important;
+  }
+
+  .passport-print-sheet {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border: 2px solid #231f1b !important;
+  }
+}

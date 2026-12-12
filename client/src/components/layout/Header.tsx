@@ -31,7 +31,7 @@ export function Header() {
     );
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur">
+    <header className="sticky top-0 z-40 border-b border-border bg-background/95 backdrop-blur print:hidden">
       <a href="#main-content" className="skip-link">
         {t('nav.skipToContent')}
       </a>

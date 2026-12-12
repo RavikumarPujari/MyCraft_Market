@@ -8,7 +8,7 @@ export function Footer() {
   const activeLang = isSupportedLang(lang) ? lang : 'en';
 
   return (
-    <footer className="border-t border-border bg-card text-card-foreground">
+    <footer className="border-t border-border bg-card text-card-foreground print:hidden">
       <div className="container grid gap-8 py-12 md:grid-cols-4">
         <div className="space-y-3">
           <p className="font-serif text-xl font-semibold text-foreground">{t('brand.name')}</p>

@@ -223,18 +223,69 @@ export interface HealthResponse {
   timestamp: string;
 }
 
+export type VerificationStatus = 'verified' | 'under_review';
+
+export interface PassportChainSummary {
+  valid: boolean;
+  totalEvents: number;
+}
+
+export interface ProvenanceEvent {
+  id: string;
+  eventType: 'registered' | 'duplicate_clear' | 'duplicate_flagged' | 'admin_reviewed' | string;
+  payload?: Record<string, unknown>;
+  prevHash: string;
+  eventHash: string;
+  occurredAt: string;
+}
+
 export interface PassportRecord {
-  code: string;
-  productSlug: string;
-  productTitle: string;
-  artisanName: string;
-  cluster: string;
-  giNumber: string | null;
-  editionHash: string;
-  mintedAt: string;
-  rawImage: string;
-  enhancedImage: string;
-  timeline: Array<{ step: string; date: string; note: string }>;
+  publicCode: string;
+  editionNo: number;
+  verificationStatus: VerificationStatus;
+  contentHash: string;
+  registeredAt: string;
+  chain: PassportChainSummary;
+  product: {
+    slug: string;
+    title: string;
+  };
+  artisan: {
+    slug: string;
+    displayName: string;
+  };
+  craft: {
+    slug: string;
+    name: string;
+    isGiTagged: boolean;
+    giRegistryRef?: string | null;
+  };
+  region: {
+    state: string;
+    cluster: string;
+  };
+  rawImage?: string;
+  enhancedImage?: string;
+  events?: ProvenanceEvent[];
+  translations?: {
+    en: { productTitle: string; craftName: string };
+    hi: { productTitle: string; craftName: string };
+  };
+}
+
+export interface AdminPassportChainResponse {
+  passport: {
+    id: string;
+    publicCode: string;
+    productId: string;
+    artisanId: string;
+    editionNo: number;
+    contentHash: string;
+    duplicateFlag: 'clear' | 'flagged' | 'confirmed_copy';
+    createdAt: string;
+  };
+  verification: PassportChainSummary;
+  events: ProvenanceEvent[];
 }
 
 export interface BulkInquiryRequest {

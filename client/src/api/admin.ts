@@ -1,6 +1,12 @@
 import { apiClient, USE_MOCK } from '@/api/client';
 import { mockArtisans } from '@/mocks/artisans';
-import type { ApiItemResponse, ApiListResponse, Artisan } from '@/types/domain';
+import { mockPassports } from '@/mocks/verify';
+import type {
+  AdminPassportChainResponse,
+  ApiItemResponse,
+  ApiListResponse,
+  Artisan,
+} from '@/types/domain';
 
 let mockPendingArtisans: Artisan[] = [
   {
@@ -56,5 +62,43 @@ export const adminApi = {
       ApiItemResponse<{ id: string; slug: string; status: string }>
     >(`/admin/products/${encodeURIComponent(id)}/approve`);
     return data.data;
+  },
+
+  async getPassportChain(id: string): Promise<AdminPassportChainResponse> {
+    if (USE_MOCK) {
+      const sample = Object.values(mockPassports)[0];
+      return {
+        passport: {
+          id,
+          publicCode: sample.publicCode,
+          productId: 'prod-mock',
+          artisanId: 'art-mock',
+          editionNo: sample.editionNo,
+          contentHash: sample.contentHash,
+          duplicateFlag: sample.verificationStatus === 'under_review' ? 'flagged' : 'clear',
+          createdAt: sample.registeredAt,
+        },
+        verification: sample.chain,
+        events: sample.events ?? [],
+      };
+    }
+    const { data } = await apiClient.get<ApiItemResponse<AdminPassportChainResponse>>(
+      `/admin/passports/${encodeURIComponent(id)}/chain`
+    );
+    return data.data;
+  },
+
+  async reviewPassport(
+    id: string,
+    decision: 'clear' | 'confirmed_copy',
+    reason: string
+  ): Promise<{ id: string; duplicateFlag: string }> {
+    if (USE_MOCK) {
+      return { id, duplicateFlag: decision };
+    }
+    const { data } = await apiClient.post<
+      ApiItemResponse<{ passport: { id: string; duplicateFlag: string } }>
+    >(`/admin/passports/${encodeURIComponent(id)}/review`, { decision, reason });
+    return data.data.passport;
   },
 };

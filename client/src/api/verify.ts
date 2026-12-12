@@ -1,13 +1,57 @@
-import { apiClient, USE_MOCK } from '@/api/client';
+import axios from 'axios';
+import { API_BASE_URL, apiClient, resolveMockLang, USE_MOCK } from '@/api/client';
 import { mockPassports } from '@/mocks/verify';
-import type { PassportRecord } from '@/types/domain';
+import type {
+  ApiErrorPayload,
+  ApiItemResponse,
+  PassportRecord,
+  SupportedLang,
+} from '@/types/domain';
+
+function localizePassport(record: PassportRecord, lang?: SupportedLang): PassportRecord {
+  const locale = resolveMockLang(lang);
+  const localized = record.translations?.[locale];
+  if (!localized) return record;
+  return {
+    ...record,
+    product: {
+      ...record.product,
+      title: localized.productTitle,
+    },
+    craft: {
+      ...record.craft,
+      name: localized.craftName,
+    },
+  };
+}
 
 export const verifyApi = {
-  async verifyByCode(code: string): Promise<PassportRecord | null> {
+  async verifyByCode(code: string, lang?: SupportedLang): Promise<PassportRecord | null> {
+    const normalized = code.trim().toUpperCase();
+    if (!normalized) return null;
+
     if (USE_MOCK) {
-      return mockPassports[code.trim().toUpperCase()] ?? null;
+      const found = mockPassports[normalized] ?? null;
+      return found ? localizePassport(found, lang) : null;
     }
-    const { data } = await apiClient.get<PassportRecord>(`/verify/${encodeURIComponent(code)}`);
-    return data;
+
+    try {
+      const { data } = await apiClient.get<ApiItemResponse<PassportRecord>>(
+        `/verify/${encodeURIComponent(normalized)}`,
+        { params: lang ? { lang } : undefined }
+      );
+      return data.data;
+    } catch (err) {
+      if (axios.isAxiosError<ApiErrorPayload>(err) && err.response?.status === 404) {
+        return null;
+      }
+      throw err;
+    }
+  },
+
+  getQrImageUrl(code: string): string | null {
+    const normalized = code.trim().toUpperCase();
+    if (!normalized || USE_MOCK) return null;
+    return `${API_BASE_URL}/verify/${encodeURIComponent(normalized)}/qr`;
   },
 };
