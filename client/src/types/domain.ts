@@ -267,22 +267,84 @@ export interface StudioJob {
   suggestedMaxPaise?: number;
 }
 
-export interface OrderRequest {
-  items: Array<{ productId: string; quantity: number }>;
+export type RazorpayPaymentMethod = 'razorpay_upi' | 'razorpay_card' | 'razorpay_netbanking';
+export type PaymentStatus = 'pending' | 'paid' | 'sandbox_paid' | 'failed';
+export type OrderStatus = 'confirmed' | 'in_craft' | 'passport_sealed' | 'shipped' | 'delivered';
+
+export interface ShippingAddress {
   customerName: string;
   phone: string;
+  email: string;
   addressLine: string;
   city: string;
   state: string;
   pincode: string;
-  paymentMethod: 'razorpay_upi' | 'razorpay_card';
+}
+
+export interface ShippingEstimateRequest {
+  items: Array<{ productId: string; quantity: number }>;
+  pincode?: string;
+}
+
+export interface ShippingEstimate {
+  currency: CurrencyCode;
+  subtotalMinor: number;
+  shippingMinor: number;
+  freeShippingThresholdMinor: number;
+  totalMinor: number;
+  estimatedDispatchDays: number;
+  estimatedTransitDays: number;
+  serviceable: boolean;
+  zoneLabel: string;
+}
+
+export interface OrderLineItem {
+  productId: string;
+  slug: string;
+  title: string;
+  artisanName: string;
+  quantity: number;
+  unitMinor: number;
+  craftingDays: number;
+  imageUrl?: string;
+}
+
+export interface OrderTrackingStep {
+  id: string;
+  label: string;
+  detail: string;
+  completed: boolean;
+  timestamp?: string;
+}
+
+export interface OrderRequest {
+  items: Array<{ productId: string; quantity: number }>;
+  shippingAddress: ShippingAddress;
+  paymentMethod: RazorpayPaymentMethod;
+}
+
+export interface OrderPaymentConfirmRequest {
+  razorpayOrderId: string;
+  razorpayPaymentId: string;
+  razorpaySignature?: string;
+  sandbox?: boolean;
 }
 
 export interface OrderRecord {
   orderId: string;
-  status: 'confirmed' | 'in_craft' | 'shipped';
-  totalPaise: number;
+  status: OrderStatus;
+  paymentStatus: PaymentStatus;
+  paymentMethod: RazorpayPaymentMethod;
+  razorpayOrderId: string;
+  razorpayPaymentId?: string;
   currency: CurrencyCode;
+  subtotalMinor: number;
+  shippingMinor: number;
+  totalMinor: number;
   estimatedDispatchDays: number;
+  estimatedDeliveryDays: number;
+  shippingAddress: ShippingAddress;
+  items: OrderLineItem[];
+  trackingSteps: OrderTrackingStep[];
   createdAt: string;
 }

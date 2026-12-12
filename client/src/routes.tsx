@@ -13,6 +13,7 @@ import { CraftStories } from '@/pages/CraftStories';
 import { Home } from '@/pages/Home';
 import { Login } from '@/pages/Login';
 import { NotFound } from '@/pages/NotFound';
+import { OrderTracking } from '@/pages/OrderTracking';
 import { Product } from '@/pages/Product';
 import { Studio } from '@/pages/Studio';
 import { Verify } from '@/pages/Verify';
@@ -55,6 +56,8 @@ export const router = createBrowserRouter([
       { path: 'about', element: <About /> },
       { path: 'cart', element: <Cart /> },
       { path: 'checkout', element: <Checkout /> },
+      { path: 'orders', element: <OrderTracking /> },
+      { path: 'orders/:orderId', element: <OrderTracking /> },
       { path: '*', element: <NotFound /> },
     ],
   },

@@ -48,6 +48,11 @@ export function Footer() {
               </Link>
             </li>
             <li>
+              <Link to={`/${activeLang}/orders`} className="hover:text-foreground hover:underline">
+                {t('orders.trackOrderLink')}
+              </Link>
+            </li>
+            <li>
               <Link
                 to={`/${activeLang}/about#ethical-ai`}
                 className="hover:text-foreground hover:underline"
