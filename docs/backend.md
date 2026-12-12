@@ -49,8 +49,8 @@ API, AI pipeline, pricing engine, bulk logic and provenance service.
 - [x] Currency conversion service with daily cached rates
 
 ### Phase 2: Auth and onboarding
-- [ ] OTP send/verify, JWT, roles `buyer`, `artisan`, `admin`
-- [ ] Artisan profile create/update; admin approval queue for new artisans and first listings
+- [x] OTP send/verify, JWT, roles `buyer`, `artisan`, `admin`
+- [x] Artisan profile create/update; admin approval queue for new artisans and first listings
 
 ### Phase 3: Artisan AI Studio pipeline (core)
 `POST /api/studio/submissions` (presigned upload keys + optional voice note) enqueues a BullMQ flow. Each step writes to `aiJobs`:

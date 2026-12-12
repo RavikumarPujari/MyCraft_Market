@@ -304,3 +304,135 @@ The database is seeded with:
 - **6 Categories:** `tableware`, `wall-art`, `apparel-textiles`, `living-room`, `festive-gifting`, `corporate-gifting`.
 - **4 Artisans:** `ramesh-kumawat`, `sita-devi-mithila`, `iqbal-ansari`, `lakshmi-narayana`.
 - **10 Live Products** (with `en` + `hi` translations, `INR` price breakdowns, `Passports`, `ProvenanceEvents`, `MediaEmbeddings`, and `PriceSuggestions`).
+
+---
+
+## Step 3 — Auth, Artisan Onboarding & Admin Queue
+
+> **Security:** Responses never expose `phone`, `phoneHash`, `codeHash`, or `refreshTokenHash`. All protected routes require `Authorization: Bearer <accessToken>`.
+
+### `POST /api/auth/otp`
+Send a 6-digit OTP to a phone number (E.164, 10-digit Indian mobile numbers default to `+91`). Rate-limited per phone (3 / 10 min) and per IP (15 / 10 min).
+
+- **Auth:** None
+- **Body:**
+```json
+{ "phone": "+919876543210" }
+```
+- **Response (`200 OK`):** (`devCode` is included only when `NODE_ENV !== "production"`)
+```json
+{
+  "message": "OTP sent",
+  "expiresInSeconds": 300,
+  "devCode": "482910"
+}
+```
+
+### `POST /api/auth/verify`
+Verify OTP, create user (default role `buyer`) if new, and issue access JWT (15 min) + rotated refresh token (7 days).
+
+- **Auth:** None
+- **Body:**
+```json
+{ "phone": "+919876543210", "code": "482910" }
+```
+- **Response (`200 OK`):**
+```json
+{
+  "accessToken": "eyJhbGciOi...",
+  "refreshToken": "c7f1a2...",
+  "expiresInSeconds": 900,
+  "user": {
+    "id": "675a...",
+    "role": "buyer",
+    "preferredLanguage": "en",
+    "preferredCurrency": "INR",
+    "createdAt": "2026-12-12T13:05:00.000Z"
+  }
+}
+```
+
+### `POST /api/auth/refresh`
+Rotate a refresh token and issue a new access JWT + refresh token pair. Reusing an already-rotated token revokes the entire token family (`401 REFRESH_TOKEN_REUSED`).
+
+- **Auth:** None
+- **Body:** `{ "refreshToken": "..." }`
+- **Response (`200 OK`):** Same shape as `/api/auth/verify`.
+
+### `POST /api/auth/logout`
+Revoke the refresh token family.
+
+- **Auth:** None
+- **Body:** `{ "refreshToken": "..." }`
+- **Response (`200 OK`):** `{ "message": "Logged out" }`
+
+### `POST /api/auth/become-artisan`
+Upgrade the authenticated buyer (must have verified OTP in the current session) to role `artisan` and create their artisan profile (`verified: false`).
+
+- **Auth:** Bearer JWT (`buyer` or `artisan`, with `otpVerifiedAt` in session)
+- **Body:**
+```json
+{
+  "displayName": "Asha Devi",
+  "regionId": "675a...",
+  "primaryCraftId": "675a...",
+  "generationsPracticed": 3,
+  "tools": ["Bamboo nib", "Natural dyes"],
+  "dailyCapacityUnits": 2,
+  "bio": {
+    "en": "Third-generation Mithila painter working with natural mineral pigments.",
+    "hi": "प्राकृतिक खनिज रंगों के साथ काम करने वाली तीसरी पीढ़ी की मिथिला चित्रकार।"
+  }
+}
+```
+- **Response (`201 Created`):**
+```json
+{
+  "accessToken": "eyJhbGciOi...",
+  "user": { "id": "675a...", "role": "artisan", "preferredLanguage": "en", "preferredCurrency": "INR", "createdAt": "..." },
+  "artisan": { "id": "675a...", "slug": "asha-devi", "displayName": "Asha Devi", "verified": false, "..." : "..." }
+}
+```
+
+### `GET /api/artisans/me`
+Fetch the authenticated artisan's own profile.
+- **Auth:** Bearer JWT (role `artisan`)
+- **Response (`200 OK`):** `{ "data": <Artisan> }`
+
+### `POST /api/artisans/me`
+Create an artisan profile for an already-`artisan` user (`verified: false`).
+- **Auth:** Bearer JWT (role `artisan`)
+- **Body:** Same as `POST /api/auth/become-artisan`
+- **Response (`201 Created`):** `{ "data": <Artisan> }`
+
+### `PATCH /api/artisans/me`
+Update own artisan profile. `verified`, `stats`, and `payoutRef` cannot be edited here.
+- **Auth:** Bearer JWT (role `artisan`)
+- **Body:** Partial of `displayName`, `regionId`, `primaryCraftId`, `generationsPracticed`, `tools`, `dailyCapacityUnits`, `bio`
+- **Response (`200 OK`):** `{ "data": <Artisan> }`
+
+### `GET /api/artisans/me/products`
+List all products (including `draft`, `awaiting_artisan`, `awaiting_admin`, `live`) owned by the authenticated artisan.
+- **Auth:** Bearer JWT (role `artisan`)
+- **Response (`200 OK`):** `{ "data": [<Product>, ...] }`
+
+### `GET /api/admin/artisans/pending`
+List artisan profiles awaiting verification (`verified: false`).
+- **Auth:** Bearer JWT (role `admin`)
+- **Response (`200 OK`):** `{ "data": [<Artisan>, ...] }`
+
+### `POST /api/admin/artisans/:id/approve`
+Approve an artisan (`verified: true`) and write an append-only `AuditLog` entry.
+- **Auth:** Bearer JWT (role `admin`)
+- **Response (`200 OK`):** `{ "data": <Artisan> }`
+
+### `POST /api/admin/artisans/:id/reject`
+Reject an artisan (`verified: false`) with a reason and write an `AuditLog` entry.
+- **Auth:** Bearer JWT (role `admin`)
+- **Body:** `{ "reason": "Incomplete workshop details" }`
+- **Response (`200 OK`):** `{ "data": <Artisan>, "reason": "..." }`
+
+### `POST /api/admin/products/:id/approve`
+Approve a product in status `awaiting_admin` to `live` and write an `AuditLog` entry.
+- **Auth:** Bearer JWT (role `admin`)
+- **Response (`200 OK`):** `{ "data": { "id": "675a...", "slug": "...", "status": "live" } }`

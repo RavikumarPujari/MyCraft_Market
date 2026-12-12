@@ -19,8 +19,20 @@ const envSchema = z.object({
   CLIENT_URL: z.string().default('http://localhost:5173'),
   LOG_LEVEL: z.enum(['fatal', 'error', 'warn', 'info', 'debug', 'trace', 'silent']).default('info'),
   MONGO_URI: z.string().optional().default(''),
-  JWT_SECRET: z.string().min(8).default('dev-secret-change-in-production-min-32-chars'),
-  JWT_EXPIRES_IN: z.string().default('7d'),
+  JWT_SECRET: z.string().min(32, 'JWT_SECRET must be at least 32 characters'),
+  JWT_EXPIRES_IN: z.string().default('15m'),
+  REFRESH_TOKEN_EXPIRES_DAYS: z.coerce.number().int().positive().default(7),
+  ENCRYPTION_KEY: z
+    .string()
+    .refine((val) => {
+      try {
+        return Buffer.from(val, 'base64').length === 32;
+      } catch {
+        return false;
+      }
+    }, 'ENCRYPTION_KEY must be a base64-encoded 32-byte key'),
+  OTP_HMAC_KEY: z.string().min(16, 'OTP_HMAC_KEY must be at least 16 characters'),
+  ADMIN_SEED_PHONE: z.string().optional().default('+919811000099'),
   USE_MOCK_AI: boolFromEnv(true),
   USE_MOCK_SPEECH: boolFromEnv(true),
   USE_MOCK_IMAGE_CLEANUP: boolFromEnv(true),
