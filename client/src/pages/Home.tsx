@@ -15,13 +15,15 @@ import {
 } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams } from 'react-router-dom';
-import { artisansApi, craftsApi, productsApi } from '@/api';
+import { artisansApi, craftsApi, getApiErrorMessage, productsApi } from '@/api';
 import { ArtisanCard } from '@/components/artisan/ArtisanCard';
+import { CardGridSkeleton, ErrorBanner } from '@/components/layout/QueryState';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { useCurrency } from '@/hooks/useCurrency';
 import { isSupportedLang } from '@/lib/i18n';
+import { resolveMediaUrl } from '@/lib/media';
 
 export function Home() {
   const { t } = useTranslation();
@@ -31,24 +33,24 @@ export function Home() {
   const carouselRef = useRef<HTMLDivElement>(null);
 
   const productsQuery = useQuery({
-    queryKey: ['products', activeLang],
-    queryFn: () => productsApi.list({ lang: activeLang }),
+    queryKey: ['products', activeLang, 'featured'],
+    queryFn: () => productsApi.list({ lang: activeLang, limit: 4 }),
   });
 
   const craftsQuery = useQuery({
     queryKey: ['crafts', activeLang],
-    queryFn: () => craftsApi.list(activeLang),
+    queryFn: () => craftsApi.list({ lang: activeLang }),
   });
 
   const artisansQuery = useQuery({
     queryKey: ['artisans', activeLang],
-    queryFn: () => artisansApi.list(activeLang),
+    queryFn: () => artisansApi.list({ lang: activeLang, limit: 8 }),
   });
 
-  const featuredProduct = productsQuery.data?.[0];
-  const featuredArtisan = artisansQuery.data?.[0];
+  const featuredProduct = productsQuery.data?.data[0];
+  const featuredArtisan = artisansQuery.data?.data[0];
   const crafts = craftsQuery.data ?? [];
-  const artisans = artisansQuery.data ?? [];
+  const artisans = artisansQuery.data?.data ?? [];
 
   const scrollCarousel = (direction: 'prev' | 'next') => {
     const el = carouselRef.current;
@@ -111,6 +113,13 @@ export function Home() {
     },
   ];
 
+  const featuredImg = featuredProduct
+    ? resolveMediaUrl(
+        (featuredProduct.media.find((m) => m.kind === 'ai_photo') ?? featuredProduct.media[0])
+          ?.storageKey
+      )
+    : '';
+
   return (
     <div className="space-y-16 py-8 md:space-y-20 md:py-12">
       {/* 1. Story Hero */}
@@ -144,14 +153,21 @@ export function Home() {
           </div>
 
           <div className="md:col-span-5">
-            {featuredProduct ? (
+            {productsQuery.isLoading ? (
+              <div className="h-80 animate-pulse rounded-xl border border-border bg-background" />
+            ) : productsQuery.isError ? (
+              <ErrorBanner
+                message={getApiErrorMessage(productsQuery.error)}
+                onRetry={() => void productsQuery.refetch()}
+              />
+            ) : featuredProduct ? (
               <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
                 <Link
                   to={`/${activeLang}/product/${featuredProduct.slug}`}
                   className="relative block aspect-[4/3] overflow-hidden bg-muted"
                 >
                   <img
-                    src={featuredProduct.images.enhanced}
+                    src={featuredImg}
                     alt={featuredProduct.title}
                     className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                   />
@@ -163,7 +179,8 @@ export function Home() {
                 </Link>
                 <div className="space-y-2 p-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
-                    {t('home.featuredStoryLabel')} · {featuredProduct.region.name}
+                    {t('home.featuredStoryLabel')} ·{' '}
+                    {featuredProduct.artisan?.region?.state ?? 'India'}
                   </p>
                   <h2 className="font-serif text-xl font-semibold text-foreground">
                     <Link
@@ -177,14 +194,19 @@ export function Home() {
                     {featuredProduct.story}
                   </p>
                   <div className="flex items-center justify-between border-t border-border pt-3 text-sm">
-                    <Link
-                      to={`/${activeLang}/artisan/${featuredProduct.artisan.slug}`}
-                      className="font-semibold text-foreground hover:text-primary hover:underline"
-                    >
-                      {featuredProduct.artisan.name} · {featuredProduct.artisan.lineageYears} yrs
-                    </Link>
+                    {featuredProduct.artisan ? (
+                      <Link
+                        to={`/${activeLang}/artisan/${featuredProduct.artisan.slug}`}
+                        className="font-semibold text-foreground hover:text-primary hover:underline"
+                      >
+                        {featuredProduct.artisan.displayName} ·{' '}
+                        {featuredProduct.artisan.generationsPracticed} gen
+                      </Link>
+                    ) : (
+                      <span />
+                    )}
                     <span className="font-bold text-foreground">
-                      {format(featuredProduct.price.paise)}
+                      {format(featuredProduct.price.totalMinor)}
                     </span>
                   </div>
                 </div>
@@ -217,49 +239,60 @@ export function Home() {
           </Button>
         </div>
 
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
-          {crafts.map((craft) => (
-            <Card
-              key={craft.id}
-              className="flex flex-col justify-between overflow-hidden bg-background"
-            >
-              <div>
-                <div className="relative aspect-[4/3] overflow-hidden bg-muted">
-                  <img
-                    src={craft.heroImage}
-                    alt={craft.name}
-                    loading="lazy"
-                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
-                  />
-                  <Badge
-                    variant={craft.isGi ? 'verified' : 'ochre'}
-                    className="absolute left-3 top-3"
-                  >
-                    {craft.isGi ? t('home.giRegistered') : t('home.heritageCraft')}
-                  </Badge>
+        {craftsQuery.isLoading ? (
+          <CardGridSkeleton count={4} columnsClass="grid gap-6 sm:grid-cols-2 lg:grid-cols-4" />
+        ) : craftsQuery.isError ? (
+          <ErrorBanner
+            message={getApiErrorMessage(craftsQuery.error)}
+            onRetry={() => void craftsQuery.refetch()}
+          />
+        ) : (
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-4">
+            {crafts.map((craft) => (
+              <Card
+                key={craft.id}
+                className="flex flex-col justify-between overflow-hidden bg-background"
+              >
+                <div>
+                  <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                    <img
+                      src={resolveMediaUrl(craft.heroImage)}
+                      alt={craft.name}
+                      loading="lazy"
+                      className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
+                    />
+                    <Badge
+                      variant={craft.isGiTagged ? 'verified' : 'ochre'}
+                      className="absolute left-3 top-3"
+                    >
+                      {craft.isGiTagged ? t('home.giRegistered') : t('home.heritageCraft')}
+                    </Badge>
+                  </div>
+                  <CardHeader className="pb-2">
+                    <p className="text-xs font-semibold text-primary">
+                      {craft.region ? `${craft.region.cluster}, ${craft.region.state}` : 'India'}
+                    </p>
+                    <CardTitle className="text-lg">{craft.name}</CardTitle>
+                  </CardHeader>
+                  <CardContent className="pb-4">
+                    <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
+                      {craft.story}
+                    </p>
+                  </CardContent>
                 </div>
-                <CardHeader className="pb-2">
-                  <p className="text-xs font-semibold text-primary">{craft.regionName}</p>
-                  <CardTitle className="text-lg">{craft.name}</CardTitle>
-                </CardHeader>
-                <CardContent className="pb-4">
-                  <p className="line-clamp-3 text-sm leading-relaxed text-muted-foreground">
-                    {craft.summary}
-                  </p>
-                </CardContent>
-              </div>
-              <CardFooter className="border-t border-border bg-card/50 py-3">
-                <Link
-                  to={`/${activeLang}/stories?tradition=${encodeURIComponent(craft.traditionTag)}`}
-                  className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
-                >
-                  <span>{t('home.exploreCraft')}</span>
-                  <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
-                </Link>
-              </CardFooter>
-            </Card>
-          ))}
-        </div>
+                <CardFooter className="border-t border-border bg-card/50 py-3">
+                  <Link
+                    to={`/${activeLang}/category/${craft.slug}`}
+                    className="inline-flex items-center gap-1.5 text-xs font-semibold text-primary hover:underline"
+                  >
+                    <span>{t('home.exploreCraft')}</span>
+                    <ArrowRight className="h-3.5 w-3.5" aria-hidden="true" />
+                  </Link>
+                </CardFooter>
+              </Card>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 3. 3-step "How AI protects the craft" strip */}
@@ -345,18 +378,27 @@ export function Home() {
           </div>
         </div>
 
-        <div
-          ref={carouselRef}
-          tabIndex={0}
-          aria-label={t('home.karigarTitle')}
-          className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3"
-        >
-          {artisans.map((artisan) => (
-            <div key={artisan.id} className="w-[85%] shrink-0 snap-start sm:w-[48%] lg:w-[32%]">
-              <ArtisanCard artisan={artisan} lang={activeLang} />
-            </div>
-          ))}
-        </div>
+        {artisansQuery.isLoading ? (
+          <CardGridSkeleton count={3} />
+        ) : artisansQuery.isError ? (
+          <ErrorBanner
+            message={getApiErrorMessage(artisansQuery.error)}
+            onRetry={() => void artisansQuery.refetch()}
+          />
+        ) : (
+          <div
+            ref={carouselRef}
+            tabIndex={0}
+            aria-label={t('home.karigarTitle')}
+            className="flex snap-x snap-mandatory gap-5 overflow-x-auto pb-3"
+          >
+            {artisans.map((artisan) => (
+              <div key={artisan.id} className="w-[85%] shrink-0 snap-start sm:w-[48%] lg:w-[32%]">
+                <ArtisanCard artisan={artisan} lang={activeLang} />
+              </div>
+            ))}
+          </div>
+        )}
       </section>
 
       {/* 5. Gifting shortcuts */}

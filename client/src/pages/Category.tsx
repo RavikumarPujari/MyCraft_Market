@@ -1,9 +1,11 @@
 import { useMemo } from 'react';
 import { useQuery } from '@tanstack/react-query';
-import { Clock, Leaf, RotateCcw, ShieldCheck, SlidersHorizontal } from 'lucide-react';
+import { Clock, Leaf, RotateCcw, Search, ShieldCheck, SlidersHorizontal } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { useNavigate, useParams, useSearchParams } from 'react-router-dom';
-import { craftsApi, productsApi, regionsApi } from '@/api';
+import { craftsApi, getApiErrorMessage, productsApi, regionsApi } from '@/api';
+import type { ProductSort } from '@/api/products';
+import { CardGridSkeleton, ErrorBanner } from '@/components/layout/QueryState';
 import { IndiaCraftMap } from '@/components/map/IndiaCraftMap';
 import { ProductCard } from '@/components/product/ProductCard';
 import { Button } from '@/components/ui/button';
@@ -17,16 +19,19 @@ export function Category() {
   const navigate = useNavigate();
   const [searchParams, setSearchParams] = useSearchParams();
 
-  const selectedRegionSlug = searchParams.get('region');
+  const selectedRegionId = searchParams.get('region');
   const giOnly = searchParams.get('gi') === '1';
   const ecoOnly = searchParams.get('eco') === '1';
   const customizableOnly = searchParams.get('custom') === '1';
   const daysParam = searchParams.get('days');
   const maxCraftingDays = daysParam ? Number(daysParam) : undefined;
+  const searchQuery = searchParams.get('q') ?? '';
+  const sort = (searchParams.get('sort') as ProductSort | null) ?? 'newest';
+  const page = Math.max(1, Number(searchParams.get('page') ?? '1'));
 
   const craftsQuery = useQuery({
     queryKey: ['crafts', activeLang],
-    queryFn: () => craftsApi.list(activeLang),
+    queryFn: () => craftsApi.list({ lang: activeLang }),
   });
 
   const regionsQuery = useQuery({
@@ -39,27 +44,36 @@ export function Category() {
       'products',
       activeLang,
       slug ?? 'all',
-      selectedRegionSlug ?? 'all',
+      selectedRegionId ?? 'all',
       giOnly,
       ecoOnly,
       customizableOnly,
       maxCraftingDays ?? 'any',
+      searchQuery,
+      sort,
+      page,
     ],
     queryFn: () =>
       productsApi.list({
         lang: activeLang,
-        craftSlug: slug,
-        regionSlug: selectedRegionSlug ?? undefined,
-        giOnly,
-        ecoOnly,
-        customizableOnly,
+        currency: 'INR',
+        craft: slug,
+        region: selectedRegionId ?? undefined,
+        gi: giOnly ? 'true' : undefined,
+        eco: ecoOnly ? 'true' : undefined,
+        customizable: customizableOnly ? 'true' : undefined,
         maxCraftingDays,
+        q: searchQuery.trim() || undefined,
+        sort,
+        page,
+        limit: 12,
       }),
   });
 
   const crafts = useMemo(() => craftsQuery.data ?? [], [craftsQuery.data]);
   const regions = useMemo(() => regionsQuery.data ?? [], [regionsQuery.data]);
-  const products = useMemo(() => productsQuery.data ?? [], [productsQuery.data]);
+  const products = useMemo(() => productsQuery.data?.data ?? [], [productsQuery.data]);
+  const pagination = productsQuery.data?.pagination;
 
   const updateParam = (key: string, value: string | null) => {
     const next = new URLSearchParams(searchParams);
@@ -68,11 +82,16 @@ export function Category() {
     } else {
       next.set(key, value);
     }
+    if (key !== 'page') {
+      next.delete('page');
+    }
     setSearchParams(next, { replace: true });
   };
 
   const handleCraftSelect = (craftSlug: string | null) => {
-    const query = searchParams.toString();
+    const next = new URLSearchParams(searchParams);
+    next.delete('page');
+    const query = next.toString();
     const suffix = query ? `?${query}` : '';
     navigate(
       craftSlug
@@ -86,7 +105,13 @@ export function Category() {
   };
 
   const hasFilters = Boolean(
-    slug || selectedRegionSlug || giOnly || ecoOnly || customizableOnly || maxCraftingDays
+    slug ||
+    selectedRegionId ||
+    giOnly ||
+    ecoOnly ||
+    customizableOnly ||
+    maxCraftingDays ||
+    searchQuery
   );
 
   const chipClass = (active: boolean) =>
@@ -110,19 +135,55 @@ export function Category() {
       </header>
 
       {/* Interactive India Craft Cluster Map */}
-      <IndiaCraftMap
-        regions={regions}
-        selectedRegionSlug={selectedRegionSlug}
-        onSelectRegion={(region) => updateParam('region', region?.slug ?? null)}
-      />
+      {regionsQuery.isError ? (
+        <ErrorBanner
+          message={getApiErrorMessage(regionsQuery.error)}
+          onRetry={() => void regionsQuery.refetch()}
+        />
+      ) : (
+        <IndiaCraftMap
+          regions={regions}
+          selectedRegionId={selectedRegionId}
+          onSelectRegion={(region) => updateParam('region', region?.id ?? null)}
+        />
+      )}
 
       {/* Category & Attribute Filter Controls */}
       <section
         aria-label="Catalog filters"
         className="space-y-4 rounded-xl border border-border bg-card p-5"
       >
+        <div className="flex flex-col gap-3 sm:flex-row">
+          <div className="relative flex-1">
+            <Search
+              className="pointer-events-none absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground"
+              aria-hidden="true"
+            />
+            <input
+              type="search"
+              value={searchQuery}
+              onChange={(e) => updateParam('q', e.target.value || null)}
+              placeholder="Search crafts, materials, or stories..."
+              aria-label="Search crafts"
+              className="h-10 w-full rounded-md border border-input bg-background pl-9 pr-3 text-sm text-foreground"
+            />
+          </div>
+
+          <select
+            aria-label="Sort products"
+            value={sort}
+            onChange={(e) => updateParam('sort', e.target.value)}
+            className="h-10 rounded-md border border-input bg-background px-3 text-sm font-medium text-foreground"
+          >
+            <option value="newest">Newest</option>
+            <option value="price_asc">Price: Low to High</option>
+            <option value="price_desc">Price: High to Low</option>
+            <option value="crafting_days_asc">Fastest to Craft</option>
+          </select>
+        </div>
+
         {/* Craft Category Pills */}
-        <div className="flex flex-wrap gap-2">
+        <div className="flex flex-wrap gap-2 border-t border-border pt-4">
           <button
             type="button"
             onClick={() => handleCraftSelect(null)}
@@ -197,7 +258,7 @@ export function Category() {
         </div>
 
         <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3 text-xs text-muted-foreground">
-          <span>{t('catalog.showingCount', { count: products.length })}</span>
+          <span>{t('catalog.showingCount', { count: pagination?.total ?? products.length })}</span>
           {hasFilters ? (
             <Button type="button" variant="ghost" size="sm" onClick={resetAllFilters}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
@@ -209,11 +270,12 @@ export function Category() {
 
       {/* Product Grid */}
       {productsQuery.isLoading ? (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {[1, 2, 3].map((idx) => (
-            <div key={idx} className="h-80 animate-pulse rounded-xl border border-border bg-card" />
-          ))}
-        </div>
+        <CardGridSkeleton count={3} />
+      ) : productsQuery.isError ? (
+        <ErrorBanner
+          message={getApiErrorMessage(productsQuery.error)}
+          onRetry={() => void productsQuery.refetch()}
+        />
       ) : products.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-8 text-center">
           <p className="text-base text-muted-foreground">{t('catalog.emptyState')}</p>
@@ -222,11 +284,39 @@ export function Category() {
           </Button>
         </div>
       ) : (
-        <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-          {products.map((product) => (
-            <ProductCard key={product.id} product={product} lang={activeLang} />
-          ))}
-        </div>
+        <>
+          <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+            {products.map((product) => (
+              <ProductCard key={product.id} product={product} lang={activeLang} />
+            ))}
+          </div>
+
+          {pagination && pagination.totalPages > 1 ? (
+            <div className="flex items-center justify-center gap-3 pt-2">
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={page <= 1}
+                onClick={() => updateParam('page', String(page - 1))}
+              >
+                Previous
+              </Button>
+              <span className="text-xs font-semibold text-muted-foreground">
+                Page {pagination.page} of {pagination.totalPages}
+              </span>
+              <Button
+                type="button"
+                variant="outline"
+                size="sm"
+                disabled={page >= pagination.totalPages}
+                onClick={() => updateParam('page', String(page + 1))}
+              >
+                Next
+              </Button>
+            </div>
+          ) : null}
+        </>
       )}
     </div>
   );

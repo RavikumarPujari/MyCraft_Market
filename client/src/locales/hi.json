@@ -11,7 +11,10 @@
     "bulkGifting": "थोक और उपहार",
     "artisanStudio": "कारीगर स्टूडियो",
     "about": "हमारे बारे में",
-    "cart": "झोला"
+    "cart": "झोला",
+    "signIn": "लॉगिन",
+    "signOut": "लॉगआउट",
+    "admin": "एडमिन"
   },
   "switcher": {
     "languageLabel": "भाषा",
@@ -166,6 +169,18 @@
     "offlineNote": "ऑफ़लाइन GeoJSON भारत मानचित्र",
     "craftCount": "{{count}} शिल्प",
     "selectedCluster": "{{name}}, {{state}} के अनुसार फ़िल्टर"
+  },
+  "auth": {
+    "title": "फ़ोन OTP लॉगिन",
+    "subtitle": "ऑर्डर, कारीगर स्टूडियो या सत्यापन कतार देखने के लिए अपने 10-अंकीय मोबाइल नंबर से साइन इन करें।",
+    "phoneLabel": "मोबाइल नंबर (+91)",
+    "sendOtp": "6-अंकीय OTP भेजें",
+    "sendingOtp": "OTP भेजा जा रहा है...",
+    "otpSentTo": "{{phone}} पर OTP भेजा गया।",
+    "otpLabel": "6-अंकीय OTP",
+    "changePhone": "नंबर बदलें",
+    "verifyBtn": "सत्यापित करें और लॉगिन करें",
+    "verifying": "सत्यापन हो रहा है..."
   },
   "footer": {
     "mission": "पारदर्शी मूल्य, GI प्रमाणिकता और संवेदनशील AI के साथ क्षेत्रीय भारतीय शिल्प परंपराओं का संरक्षण।",

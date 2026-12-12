@@ -1,10 +1,12 @@
 import { useState } from 'react';
-import { Menu, ShoppingBag, X } from 'lucide-react';
+import { LogIn, LogOut, Menu, ShoppingBag, UserCheck, X } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, NavLink, useParams } from 'react-router-dom';
 import { CurrencySwitcher } from '@/components/layout/CurrencySwitcher';
 import { LanguageSwitcher } from '@/components/layout/LanguageSwitcher';
+import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
+import { useAuth } from '@/hooks/useAuth';
 import { isSupportedLang } from '@/lib/i18n';
 import { cn } from '@/lib/utils';
 import { useCartStore } from '@/store/cart';
@@ -15,6 +17,7 @@ export function Header() {
   const activeLang = isSupportedLang(lang) ? lang : 'en';
   const [mobileOpen, setMobileOpen] = useState(false);
 
+  const { isAuthenticated, isAdmin, user, logout } = useAuth();
   const itemCount = useCartStore((state) =>
     state.items.reduce((sum, item) => sum + item.quantity, 0)
   );
@@ -72,11 +75,41 @@ export function Header() {
           <NavLink to={`/${activeLang}/studio`} className={navLinkClass}>
             {t('nav.artisanStudio')}
           </NavLink>
+          {isAdmin ? (
+            <NavLink to={`/${activeLang}/admin`} className={navLinkClass}>
+              {t('nav.admin')}
+            </NavLink>
+          ) : null}
 
           <div className="mx-1 h-5 w-px bg-border" aria-hidden="true" />
 
           <LanguageSwitcher />
           <CurrencySwitcher />
+
+          {isAuthenticated && user ? (
+            <div className="flex items-center gap-1.5">
+              <Badge variant="outline" className="gap-1 capitalize">
+                <UserCheck className="h-3 w-3 text-verified" aria-hidden="true" />
+                {user.role}
+              </Badge>
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => void logout()}
+                aria-label={t('nav.signOut')}
+              >
+                <LogOut className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </div>
+          ) : (
+            <Button asChild variant="outline" size="sm">
+              <Link to={`/${activeLang}/login`}>
+                <LogIn className="h-4 w-4" aria-hidden="true" />
+                <span>{t('nav.signIn')}</span>
+              </Link>
+            </Button>
+          )}
 
           <Button asChild variant="outline" size="sm" className="relative">
             <Link to={`/${activeLang}/cart`} aria-label={t('nav.cart')}>
@@ -149,6 +182,15 @@ export function Header() {
             >
               {t('nav.artisanStudio')}
             </NavLink>
+            {isAdmin ? (
+              <NavLink
+                to={`/${activeLang}/admin`}
+                className={navLinkClass}
+                onClick={() => setMobileOpen(false)}
+              >
+                {t('nav.admin')}
+              </NavLink>
+            ) : null}
             <NavLink
               to={`/${activeLang}/cart`}
               className={navLinkClass}
@@ -156,8 +198,29 @@ export function Header() {
             >
               {t('nav.cart')} ({itemCount})
             </NavLink>
-            <div className="mt-2 flex items-center gap-2 border-t border-border pt-3">
+            <div className="mt-2 flex items-center justify-between gap-2 border-t border-border pt-3">
               <CurrencySwitcher />
+              {isAuthenticated && user ? (
+                <Button
+                  type="button"
+                  variant="outline"
+                  size="sm"
+                  onClick={() => {
+                    void logout();
+                    setMobileOpen(false);
+                  }}
+                >
+                  <LogOut className="h-4 w-4" aria-hidden="true" />
+                  {t('nav.signOut')} ({user.role})
+                </Button>
+              ) : (
+                <Button asChild variant="outline" size="sm" onClick={() => setMobileOpen(false)}>
+                  <Link to={`/${activeLang}/login`}>
+                    <LogIn className="h-4 w-4" aria-hidden="true" />
+                    {t('nav.signIn')}
+                  </Link>
+                </Button>
+              )}
             </div>
           </div>
         </nav>

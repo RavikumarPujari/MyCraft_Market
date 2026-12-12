@@ -19,7 +19,9 @@ export function LineageBlock({ artisan }: LineageBlockProps) {
           <Sparkles className="mt-0.5 h-4 w-4 shrink-0 text-primary" aria-hidden="true" />
           <div>
             <dt className="text-xs text-muted-foreground">Craft Tradition</dt>
-            <dd className="text-sm font-semibold text-foreground">{artisan.craftName}</dd>
+            <dd className="text-sm font-semibold text-foreground">
+              {artisan.primaryCraft?.name ?? 'Traditional Craft'}
+            </dd>
           </div>
         </div>
         <div className="flex items-start gap-2.5">
@@ -27,8 +29,8 @@ export function LineageBlock({ artisan }: LineageBlockProps) {
           <div>
             <dt className="text-xs text-muted-foreground">Heritage Depth</dt>
             <dd className="text-sm font-semibold text-foreground">
-              {t('artisan.generationValue', { count: artisan.generation })} ·{' '}
-              {t('artisan.yearsValue', { years: artisan.lineageYears })}
+              {t('artisan.generationValue', { count: artisan.generationsPracticed })} ·{' '}
+              {artisan.tools.slice(0, 2).join(', ')}
             </dd>
           </div>
         </div>
@@ -37,7 +39,7 @@ export function LineageBlock({ artisan }: LineageBlockProps) {
           <div>
             <dt className="text-xs text-muted-foreground">Cluster</dt>
             <dd className="text-sm font-semibold text-foreground">
-              {artisan.region}, {artisan.state}
+              {artisan.region ? `${artisan.region.cluster}, ${artisan.region.state}` : 'India'}
             </dd>
           </div>
         </div>

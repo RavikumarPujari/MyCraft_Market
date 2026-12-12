@@ -1,7 +1,10 @@
-export { apiClient, USE_MOCK } from '@/api/client';
+export { adminApi } from '@/api/admin';
+export { apiClient, getApiErrorMessage, USE_MOCK } from '@/api/client';
 export { artisansApi } from '@/api/artisans';
+export { authApi } from '@/api/auth';
 export { bulkApi } from '@/api/bulk';
 export { craftsApi } from '@/api/crafts';
+export { healthApi } from '@/api/health';
 export { ordersApi } from '@/api/orders';
 export { productsApi } from '@/api/products';
 export { regionsApi } from '@/api/regions';

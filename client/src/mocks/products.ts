@@ -1,12 +1,73 @@
+import { mockArtisans } from '@/mocks/artisans';
+import { mockCrafts } from '@/mocks/crafts';
 import type { Product } from '@/types/domain';
 
 export const mockProducts: Product[] = [
   {
     id: 'prod-channapatna-tea-set',
     slug: 'channapatna-turmeric-lac-tea-canister',
+    status: 'live',
+    isGi: true,
+    materials: ['Seasoned hale wood', 'Natural shellac', 'Erode turmeric dye'],
+    ecoFriendly: true,
+    craftingDays: 5,
+    customizable: true,
+    stock: 24,
+    editionSize: 50,
+    lang: 'en',
     title: 'Channapatna Turmeric-Lac Tea Canister',
     story:
       'Turned from a single block of seasoned hale wood on a foot-powered lathe and burnished with natural shellac tinted with Erode turmeric.',
+    description:
+      'Hand-turned airtight loose-leaf tea canister finished in food-safe natural vegetable lac.',
+    media: [
+      {
+        id: 'med-chn-raw',
+        kind: 'raw_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=75',
+      },
+      {
+        id: 'med-chn-ai',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85',
+      },
+      {
+        id: 'med-chn-2',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+    price: {
+      currency: 'INR',
+      totalMinor: 145000,
+      artisanPayoutMinor: 98600,
+      materialsMinor: 23200,
+      packagingMinor: 11600,
+      platformFeeMinor: 11600,
+      marketReferenceMinor: 175000,
+    },
+    artisanId: mockArtisans[0].id,
+    artisan: mockArtisans[0],
+    craftId: mockCrafts[0].id,
+    craft: mockCrafts[0],
+    categories: [
+      {
+        id: 'cat-tableware',
+        slug: 'tableware',
+        kind: 'utility',
+        parentId: null,
+        lang: 'en',
+        name: 'Tableware',
+      },
+    ],
+    passportId: 'CM-CHN-2026-0142',
+    createdAt: '2026-12-01T10:00:00.000Z',
+    careNote: 'Wipe with a dry cotton cloth; keep away from prolonged soaking.',
+    imperfectionNote:
+      'Subtle grain rings and warm turmeric-lac tone shifts reflect hand-held lathe burnishing.',
     translations: {
       en: {
         title: 'Channapatna Turmeric-Lac Tea Canister',
@@ -18,53 +79,6 @@ export const mockProducts: Product[] = [
         story:
           'खराद पर एकल दूधिया लकड़ी से गढ़ा गया और इरोड हल्दी मिले प्राकृतिक लाख से पॉलिश किया गया चाय पात्र।',
       },
-    },
-    price: { paise: 145000, currency: 'INR' },
-    images: {
-      raw: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=75',
-      enhanced:
-        'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85',
-      gallery: [
-        'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85',
-        'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=80',
-      ],
-    },
-    craft: {
-      id: 'craft-lacquer',
-      slug: 'channapatna-lacquerware',
-      name: 'Channapatna Lacquerware',
-      giRegistered: true,
-    },
-    region: {
-      id: 'reg-channapatna',
-      slug: 'channapatna-karnataka',
-      name: 'Channapatna',
-      state: 'Karnataka',
-      coordinates: [77.206, 12.6518],
-    },
-    artisan: {
-      id: 'art-shivananda',
-      slug: 'shivananda-acharya',
-      name: 'Shivananda Acharya',
-      cluster: 'Channapatna Woodcraft Cluster',
-      lineageYears: 110,
-      avatarUrl:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    },
-    isGi: true,
-    craftingDays: 5,
-    ecoFriendly: true,
-    customizable: true,
-    passportCode: 'CM-CHN-2026-0142',
-    careNote: 'Wipe with a dry cotton cloth; keep away from prolonged soaking.',
-    imperfectionNote:
-      'Subtle grain rings and warm turmeric-lac tone shifts reflect hand-held lathe burnishing.',
-    priceSplit: {
-      artisanPercent: 68,
-      materialsPercent: 16,
-      logisticsPercent: 8,
-      platformPercent: 8,
     },
     voiceNote: {
       languageName: 'Kannada (with English captions)',
@@ -97,9 +111,67 @@ export const mockProducts: Product[] = [
   {
     id: 'prod-jaipur-cobalt-platter',
     slug: 'sanganer-cobalt-vine-serving-platter',
+    status: 'live',
+    isGi: true,
+    materials: ['Quartz powder', 'Glass frit', 'Multani mitti', 'Cobalt oxide'],
+    ecoFriendly: true,
+    craftingDays: 9,
+    customizable: false,
+    stock: 14,
+    editionSize: 30,
+    lang: 'en',
     title: 'Sanganer Cobalt Vine Serving Platter',
     story:
       'Molded from powdered quartz stone and painted freehand with cobalt oxide brush strokes before a single wood-kiln firing.',
+    description: '10-inch lead-free glazed quartzware platter fired once at 850C in Sanganer.',
+    media: [
+      {
+        id: 'med-jai-raw',
+        kind: 'raw_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=75',
+      },
+      {
+        id: 'med-jai-ai',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85',
+      },
+      {
+        id: 'med-jai-2',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+    price: {
+      currency: 'INR',
+      totalMinor: 225000,
+      artisanPayoutMinor: 148500,
+      materialsMinor: 40500,
+      packagingMinor: 18000,
+      platformFeeMinor: 18000,
+      marketReferenceMinor: 260000,
+    },
+    artisanId: mockArtisans[1].id,
+    artisan: mockArtisans[1],
+    craftId: mockCrafts[1].id,
+    craft: mockCrafts[1],
+    categories: [
+      {
+        id: 'cat-tableware',
+        slug: 'tableware',
+        kind: 'utility',
+        parentId: null,
+        lang: 'en',
+        name: 'Tableware',
+      },
+    ],
+    passportId: 'CM-JAI-2026-0218',
+    createdAt: '2026-12-03T10:00:00.000Z',
+    careNote: 'Hand wash gently; avoid sudden boiling-to-cold thermal shocks.',
+    imperfectionNote:
+      'Fine glaze crackle and brushstroke variation are inherent to hand-painted quartz stoneware.',
     translations: {
       en: {
         title: 'Sanganer Cobalt Vine Serving Platter',
@@ -110,53 +182,6 @@ export const mockProducts: Product[] = [
         title: 'सांगानेर कोबाल्ट बेल परोसने की थाली',
         story: 'पिसे हुए क्वार्ट्ज पत्थर से ढली और भट्टी में पकाने से पहले कोबाल्ट रंग से हाथ से चित्रित थाली।',
       },
-    },
-    price: { paise: 225000, currency: 'INR' },
-    images: {
-      raw: 'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=75',
-      enhanced:
-        'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85',
-      gallery: [
-        'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85',
-        'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&fit=crop&w=900&q=80',
-      ],
-    },
-    craft: {
-      id: 'craft-blue-pottery',
-      slug: 'jaipur-blue-pottery',
-      name: 'Jaipur Blue Pottery',
-      giRegistered: true,
-    },
-    region: {
-      id: 'reg-jaipur',
-      slug: 'jaipur-rajasthan',
-      name: 'Jaipur',
-      state: 'Rajasthan',
-      coordinates: [75.7873, 26.9124],
-    },
-    artisan: {
-      id: 'art-leela-kumari',
-      slug: 'leela-kumari-prajapati',
-      name: 'Leela Kumari Prajapati',
-      cluster: 'Sanganer Pottery Cooperative',
-      lineageYears: 85,
-      avatarUrl:
-        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80',
-    },
-    isGi: true,
-    craftingDays: 9,
-    ecoFriendly: true,
-    customizable: false,
-    passportCode: 'CM-JAI-2026-0218',
-    careNote: 'Hand wash gently; avoid sudden boiling-to-cold thermal shocks.',
-    imperfectionNote:
-      'Fine glaze crackle and brushstroke variation are inherent to hand-painted quartz stoneware.',
-    priceSplit: {
-      artisanPercent: 66,
-      materialsPercent: 18,
-      logisticsPercent: 8,
-      platformPercent: 8,
     },
     voiceNote: {
       languageName: 'Hindi (with English captions)',
@@ -190,9 +215,68 @@ export const mockProducts: Product[] = [
   {
     id: 'prod-kutch-ajrakh-stole',
     slug: 'ajrakhpur-indigo-madder-mulmul-stole',
+    status: 'live',
+    isGi: false,
+    materials: ['Organic cotton mulmul', 'Natural indigo', 'Madder root', 'Jaggery mordant'],
+    ecoFriendly: true,
+    craftingDays: 14,
+    customizable: true,
+    stock: 19,
+    editionSize: 40,
+    lang: 'en',
     title: 'Ajrakhpur Indigo & Madder Mulmul Stole',
     story:
       'Stamped across sixteen washing, mordanting, and natural-dyeing steps using hand-carved geometric teak blocks.',
+    description:
+      'Double-sided hand-block printed organic mulmul stole dyed in rainwater indigo vats.',
+    media: [
+      {
+        id: 'med-kut-raw',
+        kind: 'raw_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=75',
+      },
+      {
+        id: 'med-kut-ai',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=85',
+      },
+      {
+        id: 'med-kut-2',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=900&q=80',
+      },
+    ],
+    price: {
+      currency: 'INR',
+      totalMinor: 189000,
+      artisanPayoutMinor: 130410,
+      materialsMinor: 30240,
+      packagingMinor: 13230,
+      platformFeeMinor: 15120,
+      marketReferenceMinor: 220000,
+    },
+    artisanId: mockArtisans[2].id,
+    artisan: mockArtisans[2],
+    craftId: mockCrafts[2].id,
+    craft: mockCrafts[2],
+    categories: [
+      {
+        id: 'cat-apparel',
+        slug: 'apparel-textiles',
+        kind: 'utility',
+        parentId: null,
+        lang: 'en',
+        name: 'Apparel & Textiles',
+      },
+    ],
+    passportId: 'CM-KUT-2026-0096',
+    createdAt: '2026-12-05T10:00:00.000Z',
+    careNote: 'Cold wash separately in mild soap; dry in shade to preserve natural indigo.',
+    imperfectionNote:
+      'Minor block-alignment overlaps and gentle indigo tonal shifts confirm authentic hand stamping.',
     translations: {
       en: {
         title: 'Ajrakhpur Indigo & Madder Mulmul Stole',
@@ -203,53 +287,6 @@ export const mockProducts: Product[] = [
         title: 'अजरखपुर नील और मजीठ मलमल दुपट्टा',
         story: 'हाथ से तराशे सागौन के ठप्पों से धुलाई और प्राकृतिक रंगाई के सोलह चरणों में तैयार सूती दुपट्टा।',
       },
-    },
-    price: { paise: 189000, currency: 'INR' },
-    images: {
-      raw: 'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=75',
-      enhanced:
-        'https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=85',
-      gallery: [
-        'https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=85',
-        'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80',
-        'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=900&q=80',
-      ],
-    },
-    craft: {
-      id: 'craft-ajrakh',
-      slug: 'kutch-ajrakh-block-print',
-      name: 'Kutch Ajrakh Block Print',
-      giRegistered: false,
-    },
-    region: {
-      id: 'reg-kutch',
-      slug: 'bhuj-kutch-gujarat',
-      name: 'Bhuj, Kutch',
-      state: 'Gujarat',
-      coordinates: [69.6669, 23.242],
-    },
-    artisan: {
-      id: 'art-ismail-khatri',
-      slug: 'ismail-khatri-dhamadka',
-      name: 'Ismail Khatri',
-      cluster: 'Ajrakhpur Block Print Guild',
-      lineageYears: 180,
-      avatarUrl:
-        'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
-    },
-    isGi: false,
-    craftingDays: 14,
-    ecoFriendly: true,
-    customizable: true,
-    passportCode: 'CM-KUT-2026-0096',
-    careNote: 'Cold wash separately in mild soap; dry in shade to preserve natural indigo.',
-    imperfectionNote:
-      'Minor block-alignment overlaps and gentle indigo tonal shifts confirm authentic hand stamping.',
-    priceSplit: {
-      artisanPercent: 69,
-      materialsPercent: 16,
-      logisticsPercent: 7,
-      platformPercent: 8,
     },
     voiceNote: {
       languageName: 'Kutchi / Hindi (with English captions)',
@@ -284,9 +321,61 @@ export const mockProducts: Product[] = [
   {
     id: 'prod-bidar-silver-vase',
     slug: 'bidar-aftabi-silver-inlay-bud-vase',
+    status: 'live',
+    isGi: true,
+    materials: ['Zinc-copper alloy', 'Pure silver wire', 'Bidar fort mineral earth'],
+    ecoFriendly: true,
+    craftingDays: 12,
+    customizable: true,
+    stock: 9,
+    editionSize: 20,
+    lang: 'en',
     title: 'Bidar Aftabi Silver-Inlay Bud Vase',
     story:
       'Cast in zinc-copper alloy, chased by hand, inlaid with pure silver thread, and washed in mineral-rich Bidar fort earth for its signature matte black patina.',
+    description: 'Hand-engraved Bidriware tabletop bud vase inlaid with pure silver Aftabi motifs.',
+    media: [
+      {
+        id: 'med-bid-raw',
+        kind: 'raw_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=75',
+      },
+      {
+        id: 'med-bid-ai',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?auto=format&fit=crop&w=900&q=85',
+      },
+    ],
+    price: {
+      currency: 'INR',
+      totalMinor: 315000,
+      artisanPayoutMinor: 204750,
+      materialsMinor: 63000,
+      packagingMinor: 22050,
+      platformFeeMinor: 25200,
+      marketReferenceMinor: 360000,
+    },
+    artisanId: mockArtisans[3].id,
+    artisan: mockArtisans[3],
+    craftId: mockCrafts[3].id,
+    craft: mockCrafts[3],
+    categories: [
+      {
+        id: 'cat-living',
+        slug: 'living-room',
+        kind: 'utility',
+        parentId: null,
+        lang: 'en',
+        name: 'Living Room',
+      },
+    ],
+    passportId: 'CM-BID-2026-0164',
+    createdAt: '2026-12-07T10:00:00.000Z',
+    careNote: 'Buff gently with dry flannel; avoid acidic or abrasive metal polishes.',
+    imperfectionNote:
+      'Tiny chisel marks around silver inlay threads are the signature of hand engraving.',
     translations: {
       en: {
         title: 'Bidar Aftabi Silver-Inlay Bud Vase',
@@ -298,52 +387,6 @@ export const mockProducts: Product[] = [
         story:
           'जस्ता-तांबा मिश्रधातु में ढला, शुद्ध चांदी के तार से जड़ा और बीदर किले की खनिज मिट्टी से गहरे काले रंग में निखरा फूलदान।',
       },
-    },
-    price: { paise: 315000, currency: 'INR' },
-    images: {
-      raw: 'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=75',
-      enhanced:
-        'https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?auto=format&fit=crop&w=900&q=85',
-      gallery: [
-        'https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?auto=format&fit=crop&w=900&q=85',
-        'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80',
-      ],
-    },
-    craft: {
-      id: 'craft-bidriware',
-      slug: 'bidar-bidriware-inlay',
-      name: 'Bidriware Metal Inlay',
-      giRegistered: true,
-    },
-    region: {
-      id: 'reg-bidar',
-      slug: 'bidar-karnataka',
-      name: 'Bidar',
-      state: 'Karnataka',
-      coordinates: [77.5199, 17.9104],
-    },
-    artisan: {
-      id: 'art-rashid-qureshi',
-      slug: 'rashid-qureshi-bidar',
-      name: 'Rashid Qureshi',
-      cluster: 'Bidar Fort Bidri Guild',
-      lineageYears: 145,
-      avatarUrl:
-        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
-    },
-    isGi: true,
-    craftingDays: 12,
-    ecoFriendly: true,
-    customizable: true,
-    passportCode: 'CM-BID-2026-0164',
-    careNote: 'Buff gently with dry flannel; avoid acidic or abrasive metal polishes.',
-    imperfectionNote:
-      'Tiny chisel marks around silver inlay threads are the signature of hand engraving.',
-    priceSplit: {
-      artisanPercent: 65,
-      materialsPercent: 20,
-      logisticsPercent: 7,
-      platformPercent: 8,
     },
     voiceNote: {
       languageName: 'Dakhini / Hindi (with English captions)',
@@ -370,9 +413,61 @@ export const mockProducts: Product[] = [
   {
     id: 'prod-channapatna-spinning-tops',
     slug: 'channapatna-kumkum-spinning-tops-set',
+    status: 'live',
+    isGi: true,
+    materials: ['Seasoned hale wood', 'Kumkum & indigo vegetable dyes', 'Natural lac'],
+    ecoFriendly: true,
+    craftingDays: 3,
+    customizable: false,
+    stock: 40,
+    editionSize: 100,
+    lang: 'en',
     title: 'Channapatna Kumkum-Dyed Spinning Tops (Set of 4)',
     story:
       'Classic heirloom bhaura tops turned from fast-growing hale timber and lacquered with kumkum, indigo, and marigold pigments.',
+    description: 'Child-safe wooden spinning tops finished with vegetable dyes and natural lac.',
+    media: [
+      {
+        id: 'med-top-raw',
+        kind: 'raw_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=75',
+      },
+      {
+        id: 'med-top-ai',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85',
+      },
+    ],
+    price: {
+      currency: 'INR',
+      totalMinor: 68000,
+      artisanPayoutMinor: 47600,
+      materialsMinor: 9520,
+      packagingMinor: 5440,
+      platformFeeMinor: 5440,
+      marketReferenceMinor: 85000,
+    },
+    artisanId: mockArtisans[0].id,
+    artisan: mockArtisans[0],
+    craftId: mockCrafts[0].id,
+    craft: mockCrafts[0],
+    categories: [
+      {
+        id: 'cat-festive',
+        slug: 'festive-gifting',
+        kind: 'occasion',
+        parentId: null,
+        lang: 'en',
+        name: 'Festive Gifting',
+      },
+    ],
+    passportId: 'CM-CHN-2026-0149',
+    createdAt: '2026-12-08T10:00:00.000Z',
+    careNote: 'Wipe with a soft dry cloth; suitable for children ages 3+.',
+    imperfectionNote:
+      'Slight balance and stripe-width variations come from unassisted hand lathe turning.',
     translations: {
       en: {
         title: 'Channapatna Kumkum-Dyed Spinning Tops (Set of 4)',
@@ -384,59 +479,65 @@ export const mockProducts: Product[] = [
         story: 'दूधिया लकड़ी को खराद पर गढ़कर कुमकुम, नील और गेंदे के प्राकृतिक रंगों की लाख से बने पारंपरिक लट्टू।',
       },
     },
-    price: { paise: 68000, currency: 'INR' },
-    images: {
-      raw: 'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=75',
-      enhanced:
-        'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85',
-      gallery: [
-        'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=85',
-        'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=80',
-      ],
-    },
-    craft: {
-      id: 'craft-lacquer',
-      slug: 'channapatna-lacquerware',
-      name: 'Channapatna Lacquerware',
-      giRegistered: true,
-    },
-    region: {
-      id: 'reg-channapatna',
-      slug: 'channapatna-karnataka',
-      name: 'Channapatna',
-      state: 'Karnataka',
-      coordinates: [77.206, 12.6518],
-    },
-    artisan: {
-      id: 'art-shivananda',
-      slug: 'shivananda-acharya',
-      name: 'Shivananda Acharya',
-      cluster: 'Channapatna Woodcraft Cluster',
-      lineageYears: 110,
-      avatarUrl:
-        'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
-    },
-    isGi: true,
-    craftingDays: 3,
-    ecoFriendly: true,
-    customizable: false,
-    passportCode: 'CM-CHN-2026-0149',
-    careNote: 'Wipe with a soft dry cloth; suitable for children ages 3+.',
-    imperfectionNote:
-      'Slight balance and stripe-width variations come from unassisted hand lathe turning.',
-    priceSplit: {
-      artisanPercent: 70,
-      materialsPercent: 14,
-      logisticsPercent: 8,
-      platformPercent: 8,
-    },
   },
   {
     id: 'prod-jaipur-turquoise-coasters',
     slug: 'sanganer-turquoise-lattice-coasters',
+    status: 'live',
+    isGi: true,
+    materials: ['Quartz stoneware', 'Mineral turquoise glaze', 'Cork backing'],
+    ecoFriendly: false,
+    craftingDays: 6,
+    customizable: true,
+    stock: 22,
+    editionSize: 60,
+    lang: 'en',
     title: 'Sanganer Turquoise Lattice Coasters (Set of 4)',
     story:
       'Hand-pressed quartz stoneware coasters finished with mineral turquoise glaze and protective cork backing.',
+    description: 'Set of 4 glazed blue-pottery coasters with moisture-resistant cork bases.',
+    media: [
+      {
+        id: 'med-coa-raw',
+        kind: 'raw_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&fit=crop&w=900&q=75',
+      },
+      {
+        id: 'med-coa-ai',
+        kind: 'ai_photo',
+        storageKey:
+          'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85',
+      },
+    ],
+    price: {
+      currency: 'INR',
+      totalMinor: 115000,
+      artisanPayoutMinor: 73600,
+      materialsMinor: 23000,
+      packagingMinor: 9200,
+      platformFeeMinor: 9200,
+      marketReferenceMinor: 135000,
+    },
+    artisanId: mockArtisans[1].id,
+    artisan: mockArtisans[1],
+    craftId: mockCrafts[1].id,
+    craft: mockCrafts[1],
+    categories: [
+      {
+        id: 'cat-tableware',
+        slug: 'tableware',
+        kind: 'utility',
+        parentId: null,
+        lang: 'en',
+        name: 'Tableware',
+      },
+    ],
+    passportId: 'CM-JAI-2026-0225',
+    createdAt: '2026-12-09T10:00:00.000Z',
+    careNote: 'Wipe clean with a damp sponge; do not soak cork backing.',
+    imperfectionNote:
+      'Tiny kiln pin marks and hand-painted border thickness differ subtly across each set.',
     translations: {
       en: {
         title: 'Sanganer Turquoise Lattice Coasters (Set of 4)',
@@ -447,52 +548,6 @@ export const mockProducts: Product[] = [
         title: 'सांगानेर फिरोज़ी जाली कोस्टर (4 का सेट)',
         story: 'हाथ से बने क्वार्ट्ज पत्थर के कोस्टर जिन पर खनिज फिरोज़ी चमक और सुरक्षात्मक कॉर्क लगा है।',
       },
-    },
-    price: { paise: 115000, currency: 'INR' },
-    images: {
-      raw: 'https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&fit=crop&w=900&q=75',
-      enhanced:
-        'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85',
-      gallery: [
-        'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=85',
-        'https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&fit=crop&w=900&q=80',
-      ],
-    },
-    craft: {
-      id: 'craft-blue-pottery',
-      slug: 'jaipur-blue-pottery',
-      name: 'Jaipur Blue Pottery',
-      giRegistered: true,
-    },
-    region: {
-      id: 'reg-jaipur',
-      slug: 'jaipur-rajasthan',
-      name: 'Jaipur',
-      state: 'Rajasthan',
-      coordinates: [75.7873, 26.9124],
-    },
-    artisan: {
-      id: 'art-leela-kumari',
-      slug: 'leela-kumari-prajapati',
-      name: 'Leela Kumari Prajapati',
-      cluster: 'Sanganer Pottery Cooperative',
-      lineageYears: 85,
-      avatarUrl:
-        'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80',
-    },
-    isGi: true,
-    craftingDays: 6,
-    ecoFriendly: false,
-    customizable: true,
-    passportCode: 'CM-JAI-2026-0225',
-    careNote: 'Wipe clean with a damp sponge; do not soak cork backing.',
-    imperfectionNote:
-      'Tiny kiln pin marks and hand-painted border thickness differ subtly across each set.',
-    priceSplit: {
-      artisanPercent: 64,
-      materialsPercent: 20,
-      logisticsPercent: 8,
-      platformPercent: 8,
     },
   },
 ];
