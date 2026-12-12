@@ -2,6 +2,7 @@ import { createApp } from './app';
 import { connectDB, disconnectDB } from './config/db';
 import { env } from './config/env';
 import { logger } from './config/logger';
+import { studioQueue } from './queues/studio.queue';
 
 async function startServer(): Promise<void> {
   await connectDB();
@@ -14,6 +15,7 @@ async function startServer(): Promise<void> {
   const shutdown = async (signal: string) => {
     logger.info({ signal }, 'Shutting down server');
     server.close(async () => {
+      await studioQueue.close();
       await disconnectDB();
       process.exit(0);
     });

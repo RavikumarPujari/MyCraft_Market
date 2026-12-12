@@ -43,18 +43,25 @@ const envSchema = z.object({
   USE_MOCK_EMBEDDINGS: boolFromEnv(true),
   USE_MOCK_PAYMENTS: boolFromEnv(true),
   USE_MOCK_OTP: boolFromEnv(true),
+  STUDIO_MOCK_PROVIDERS: boolFromEnv(true),
   REDIS_URL: z.string().optional().default(''),
   S3_ENDPOINT: z.string().optional().default(''),
   S3_BUCKET: z.string().optional().default(''),
   S3_ACCESS_KEY_ID: z.string().optional().default(''),
   S3_SECRET_ACCESS_KEY: z.string().optional().default(''),
-  ANTHROPIC_API_KEY: z.string().optional().default(''),
+  GEMINI_API_KEY: z.string().optional().default(''),
+  GEMINI_MODEL: z.string().default('gemini-2.5-flash'),
 });
 
 const parsed = envSchema.safeParse(process.env);
 
 if (!parsed.success) {
   console.error('Invalid environment configuration:', parsed.error.issues);
+  process.exit(1);
+}
+
+if (parsed.data.NODE_ENV === 'production' && !parsed.data.REDIS_URL) {
+  console.error('REDIS_URL is required in production');
   process.exit(1);
 }
 

@@ -13,6 +13,7 @@ import craftsRouter from './routes/crafts';
 import healthRouter from './routes/health';
 import productsRouter from './routes/products';
 import regionsRouter from './routes/regions';
+import studioRouter from './routes/studio';
 import verifyRouter from './routes/verify';
 
 export function createApp() {
@@ -54,6 +55,7 @@ export function createApp() {
   app.use('/api/artisans', artisansRouter);
   app.use('/api/crafts', craftsRouter);
   app.use('/api/regions', regionsRouter);
+  app.use('/api/studio', studioRouter);
   app.use('/api/verify', verifyRouter);
 
   app.use(notFoundHandler);

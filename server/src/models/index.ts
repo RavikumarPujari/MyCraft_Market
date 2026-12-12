@@ -28,4 +28,5 @@ export {
 } from './ProvenanceEvent';
 export { RefreshToken, type IRefreshToken } from './RefreshToken';
 export { Region, type IRegion } from './Region';
+export { Submission, type ISubmission, type SubmissionStatus } from './Submission';
 export { User, type IUser, type SupportedLanguage, type UserRole } from './User';

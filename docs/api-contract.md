@@ -565,3 +565,125 @@ Admin review decision for a flagged passport. Updates `duplicateFlag`, appends a
   }
 }
 ```
+
+---
+
+## Step 5 — AI Studio Pipeline
+
+> **Auth:** All `/api/studio/*` routes require `Authorization: Bearer <accessToken>` with role `artisan`. Ownership is enforced per artisan (`404 SUBMISSION_NOT_FOUND` on another artisan's submission).
+
+### `POST /api/studio/uploads/presign`
+Request a presigned upload URL and storage key for a raw photo or voice note.
+
+- **Body:**
+  - `kind`: `"photo"` | `"voice"`
+  - `mimeType`: Photo (`image/jpeg`, `image/png`, `image/webp`); Voice (`audio/mpeg`, `audio/mp4`, `audio/x-m4a`, `audio/wav`, `audio/webm`)
+  - `sizeBytes`: integer (Photo max `10485760` = 10 MB; Voice max `15728640` = 15 MB)
+- **Response (`200 OK`):**
+```json
+{
+  "data": {
+    "uploadUrl": "local://raw/675a.../photo-1797085161-abcd1234.jpg",
+    "storageKey": "raw/675a.../photo-1797085161-abcd1234.jpg",
+    "expiresInSeconds": 900
+  }
+}
+```
+
+### `POST /api/studio/submissions`
+Create a studio submission and enqueue the AI pipeline (`vision` → `speech` → `extract` → `copy` → `pricing` → `provenance_check` → `awaiting_artisan`).
+
+- **Body:**
+```json
+{
+  "photoKeys": ["raw/675a.../photo-1.jpg"],
+  "voiceKey": "raw/675a.../voice-1.mp3",
+  "craftId": "675a...",
+  "productHints": {
+    "materialsText": "Quartz powder, Cobalt oxide",
+    "craftingDays": 4,
+    "customizable": true
+  }
+}
+```
+- **Response (`202 Accepted`):**
+```json
+{
+  "data": {
+    "id": "675a...",
+    "status": "queued",
+    "createdAt": "2026-12-12T14:19:22.000Z"
+  }
+}
+```
+
+### `GET /api/studio/submissions/:id`
+Get submission status, step results, draft product (when `awaiting_artisan`), and `priceSuggestion`. Never returns raw embeddings or internal prompt text.
+
+- **Response (`200 OK`):**
+```json
+{
+  "data": {
+    "id": "675a...",
+    "status": "awaiting_artisan",
+    "currentStep": "review_gate",
+    "photoKeys": ["raw/..."],
+    "cleanedPhotoKeys": ["cleaned/..."],
+    "voiceKey": "raw/...",
+    "stepResults": {
+      "vision": { "qualityScore": 0.94, "cleanedKeys": ["cleaned/..."] },
+      "speech": { "transcript": "...", "englishTranscript": "..." },
+      "extract": { "craft": "Jaipur Blue Pottery", "materials": ["..."], "motifs": ["..."], "colors": ["..."], "technique": "...", "suggestedCategorySlug": "tableware" },
+      "copy": { "en": { "title": "...", "story": "...", "description": "..." }, "hi": { "title": "...", "story": "...", "description": "..." } },
+      "pricing": { "lowMinor": 145000, "highMinor": 265000, "suggestedMinor": 195000, "rationale": "..." },
+      "duplicateCheck": { "duplicateFlag": "clear", "topScore": 0.02 }
+    },
+    "draftProduct": { "id": "675a...", "status": "awaiting_artisan", "..." : "..." },
+    "priceSuggestion": { "lowMinor": 145000, "highMinor": 265000, "rationale": "..." }
+  }
+}
+```
+
+### `GET /api/studio/submissions/:id/events` *(SSE)*
+Server-Sent Events stream of pipeline progress. Closes automatically when `submissionStatus` reaches `awaiting_artisan`, `approved`, `rejected`, or `failed`.
+
+- **Auth:** `Authorization: Bearer <accessToken>`
+- **Event format (`event: progress`):**
+```text
+event: progress
+data: {"submissionId":"675a...","step":"vision","status":"started","submissionStatus":"processing","timestamp":"2026-12-12T14:19:22.330Z"}
+
+event: progress
+data: {"submissionId":"675a...","step":"review_gate","status":"awaiting_artisan","submissionStatus":"awaiting_artisan","timestamp":"2026-12-12T14:19:24.304Z","data":{"productId":"675a...","slug":"..."}}
+```
+
+### `POST /api/studio/submissions/:id/approve`
+Artisan approves the draft with optional edits to `title`, `story`, `description`, and `chosenTotalMinor`. Rejects prices below the artisan's floor with `422 PRICE_BELOW_FLOOR`. Moves first listings to `awaiting_admin`; subsequent listings move straight to `live` and mint a `Passport` in a transaction.
+
+- **Body (all fields optional):**
+```json
+{
+  "lang": "hi",
+  "title": "कारीगर द्वारा संपादित शीर्षक",
+  "chosenTotalMinor": 250000
+}
+```
+- **Response (`200 OK`):**
+```json
+{
+  "data": {
+    "submissionId": "675a...",
+    "submissionStatus": "approved",
+    "productId": "675a...",
+    "productStatus": "live",
+    "chosenTotalMinor": 250000,
+    "publicCode": "PB5MWTHB35"
+  }
+}
+```
+
+### `POST /api/studio/submissions/:id/reject`
+Artisan rejects the draft and archives the draft product.
+
+- **Body:** `{ "reason": "Photo is blurry, will retake" }`
+- **Response (`200 OK`):** `{ "data": { "id": "675a...", "status": "rejected", "reason": "..." } }`
