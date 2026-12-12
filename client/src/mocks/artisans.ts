@@ -25,6 +25,8 @@ export const mockArtisans: Artisan[] = [
       'https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=400&q=80',
     workshopImages: [
       'https://images.unsplash.com/photo-1610701596007-11502861dcfa?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1452860606245-08befc0ff44b?auto=format&fit=crop&w=900&q=80',
     ],
     verifiedPiecesCount: 142,
     acceptsCommissions: true,
@@ -53,6 +55,8 @@ export const mockArtisans: Artisan[] = [
       'https://images.unsplash.com/photo-1544005313-94ddf0286df2?auto=format&fit=crop&w=400&q=80',
     workshopImages: [
       'https://images.unsplash.com/photo-1578749556568-bc2c40e68b61?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1565193566173-7a0ee3dbe261?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1610701596061-2ecf227e85b2?auto=format&fit=crop&w=900&q=80',
     ],
     verifiedPiecesCount: 218,
     acceptsCommissions: true,
@@ -81,8 +85,39 @@ export const mockArtisans: Artisan[] = [
       'https://images.unsplash.com/photo-1506794778202-cad84cf45f1d?auto=format&fit=crop&w=400&q=80',
     workshopImages: [
       'https://images.unsplash.com/photo-1590736969955-71cc94901144?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1558769132-cb1aea458c5e?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1528459801416-a9e53bbf4e17?auto=format&fit=crop&w=900&q=80',
     ],
     verifiedPiecesCount: 96,
+    acceptsCommissions: true,
+  },
+  {
+    id: 'art-rashid-qureshi',
+    slug: 'rashid-qureshi-bidar',
+    name: 'Rashid Qureshi',
+    craftName: 'Bidriware Metal Inlay',
+    region: 'Bidar',
+    state: 'Karnataka',
+    lineageYears: 145,
+    generation: 5,
+    bio: 'Fifth-generation Bidri master inlaying fine silver floral scrolls and geometric jaali motifs into blackened zinc-copper alloy.',
+    translations: {
+      en: {
+        craftName: 'Bidriware Metal Inlay',
+        bio: 'Fifth-generation Bidri master inlaying fine silver floral scrolls and geometric jaali motifs into blackened zinc-copper alloy.',
+      },
+      hi: {
+        craftName: 'बीदर की बिदरी धातु कला',
+        bio: 'पांचवीं पीढ़ी के बिदरी शिल्पकार जो काली मिश्रधातु पर महीन चांदी के तार से बेल-बूटे और जाली की जड़ाई करते हैं।',
+      },
+    },
+    avatarUrl:
+      'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+    workshopImages: [
+      'https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?auto=format&fit=crop&w=900&q=80',
+      'https://images.unsplash.com/photo-1513519245088-0e12902e5a38?auto=format&fit=crop&w=900&q=80',
+    ],
+    verifiedPiecesCount: 164,
     acceptsCommissions: true,
   },
 ];

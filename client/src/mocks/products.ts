@@ -167,4 +167,60 @@ export const mockProducts: Product[] = [
     passportCode: 'CM-KUT-2026-0096',
     careNote: 'Cold wash separately in mild soap; dry in shade to preserve natural indigo.',
   },
+  {
+    id: 'prod-bidar-silver-vase',
+    slug: 'bidar-aftabi-silver-inlay-bud-vase',
+    title: 'Bidar Aftabi Silver-Inlay Bud Vase',
+    story:
+      'Cast in zinc-copper alloy, chased by hand, inlaid with pure silver thread, and washed in mineral-rich Bidar fort earth for its signature matte black patina.',
+    translations: {
+      en: {
+        title: 'Bidar Aftabi Silver-Inlay Bud Vase',
+        story:
+          'Cast in zinc-copper alloy, chased by hand, inlaid with pure silver thread, and washed in mineral-rich Bidar fort earth for its signature matte black patina.',
+      },
+      hi: {
+        title: 'बीदर आफ़ताबी चांदी जड़ाई फूलदान',
+        story:
+          'जस्ता-तांबा मिश्रधातु में ढला, शुद्ध चांदी के तार से जड़ा और बीदर किले की खनिज मिट्टी से गहरे काले रंग में निखरा फूलदान।',
+      },
+    },
+    price: { paise: 315000, currency: 'INR' },
+    images: {
+      raw: 'https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?auto=format&fit=crop&w=900&q=80',
+      enhanced:
+        'https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?auto=format&fit=crop&w=900&q=85',
+      gallery: [
+        'https://images.unsplash.com/photo-1582738411706-bfc8e691d1c2?auto=format&fit=crop&w=900&q=80',
+      ],
+    },
+    craft: {
+      id: 'craft-bidriware',
+      slug: 'bidar-bidriware-inlay',
+      name: 'Bidriware Metal Inlay',
+      giRegistered: true,
+    },
+    region: {
+      id: 'reg-bidar',
+      slug: 'bidar-karnataka',
+      name: 'Bidar',
+      state: 'Karnataka',
+      coordinates: [77.5199, 17.9104],
+    },
+    artisan: {
+      id: 'art-rashid-qureshi',
+      slug: 'rashid-qureshi-bidar',
+      name: 'Rashid Qureshi',
+      cluster: 'Bidar Fort Bidri Guild',
+      lineageYears: 145,
+      avatarUrl:
+        'https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=400&q=80',
+    },
+    isGi: true,
+    craftingDays: 12,
+    ecoFriendly: true,
+    customizable: true,
+    passportCode: 'CM-BID-2026-0164',
+    careNote: 'Buff gently with dry flannel; avoid acidic or abrasive metal polishes.',
+  },
 ];
