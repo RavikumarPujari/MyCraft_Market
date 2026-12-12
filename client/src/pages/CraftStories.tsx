@@ -4,6 +4,7 @@ import { ArrowRight, MapPin, RotateCcw, ShieldCheck, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
 import { artisansApi, craftsApi, regionsApi } from '@/api';
+import { IndiaCraftMap } from '@/components/map/IndiaCraftMap';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
@@ -39,22 +40,36 @@ export function CraftStories() {
   const regions = useMemo(() => regionsQuery.data ?? [], [regionsQuery.data]);
   const artisans = useMemo(() => artisansQuery.data ?? [], [artisansQuery.data]);
 
+  const selectedRegionSlug = useMemo(() => {
+    if (selectedRegion === 'all') return null;
+    return (
+      regions.find(
+        (r) => r.slug === selectedRegion || r.name.toLowerCase() === selectedRegion.toLowerCase()
+      )?.slug ?? null
+    );
+  }, [regions, selectedRegion]);
+
   const traditions = useMemo(
     () => Array.from(new Set(crafts.map((craft) => craft.traditionTag))),
     [crafts]
   );
 
   const filteredCrafts = useMemo(() => {
+    const matchedRegion = regions.find(
+      (r) => r.slug === selectedRegion || r.name.toLowerCase() === selectedRegion.toLowerCase()
+    );
+    const regionMatchName = matchedRegion?.name ?? selectedRegion;
+
     return crafts.filter((craft) => {
       const matchesRegion =
         selectedRegion === 'all' ||
-        craft.regionName.toLowerCase().includes(selectedRegion.toLowerCase());
+        craft.regionName.toLowerCase().includes(regionMatchName.toLowerCase());
       const matchesTradition =
         selectedTradition === 'all' || craft.traditionTag === selectedTradition;
       const matchesGi = !giOnly || craft.isGi;
       return matchesRegion && matchesTradition && matchesGi;
     });
-  }, [crafts, selectedRegion, selectedTradition, giOnly]);
+  }, [crafts, regions, selectedRegion, selectedTradition, giOnly]);
 
   const updateFilter = (key: 'region' | 'tradition' | 'gi', value: string | null) => {
     const next = new URLSearchParams(searchParams);
@@ -92,6 +107,13 @@ export function CraftStories() {
         <p className="text-base leading-relaxed text-muted-foreground">{t('stories.subtitle')}</p>
       </header>
 
+      {/* Interactive India Craft Cluster Map */}
+      <IndiaCraftMap
+        regions={regions}
+        selectedRegionSlug={selectedRegionSlug}
+        onSelectRegion={(region) => updateFilter('region', region?.name ?? null)}
+      />
+
       {/* Region and Tradition Filter Bar */}
       <section
         aria-label="Story filters"
@@ -115,7 +137,9 @@ export function CraftStories() {
                 key={region.id}
                 type="button"
                 onClick={() => updateFilter('region', region.name)}
-                className={chipClass(selectedRegion === region.name)}
+                className={chipClass(
+                  selectedRegion === region.name || selectedRegion === region.slug
+                )}
               >
                 {region.name}, {region.state}
               </button>
