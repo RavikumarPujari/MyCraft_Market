@@ -21,7 +21,11 @@ export {
   type ProductStatus,
   type TranslationSource,
 } from './Product';
-export { ProvenanceEvent, type IProvenanceEvent } from './ProvenanceEvent';
+export {
+  ProvenanceEvent,
+  getProvenanceEventModel,
+  type IProvenanceEvent,
+} from './ProvenanceEvent';
 export { RefreshToken, type IRefreshToken } from './RefreshToken';
 export { Region, type IRegion } from './Region';
 export { User, type IUser, type SupportedLanguage, type UserRole } from './User';
