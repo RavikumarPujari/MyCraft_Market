@@ -43,10 +43,10 @@ API, AI pipeline, pricing engine, bulk logic and provenance service.
 - [x] Env config, health route, CORS, helmet, rate limiting, error handler
 
 ### Phase 1: Catalog API
-- [ ] `GET /api/products` (filters: craft, region, category, GI, price, crafting time, eco, customizable), `GET /api/products/:slug`
-- [ ] `GET /api/artisans`, `/api/artisans/:slug`, `/api/crafts`, `/api/regions`
-- [ ] Locale-aware responses (`?lang=hi`) reading the `translations` map on each document
-- [ ] Currency conversion service with daily cached rates
+- [x] `GET /api/products` (filters: craft, region, category, GI, price, crafting time, eco, customizable), `GET /api/products/:slug`
+- [x] `GET /api/artisans`, `/api/artisans/:slug`, `/api/crafts`, `/api/regions`
+- [x] Locale-aware responses (`?lang=hi`) reading the `translations` map on each document
+- [x] Currency conversion service with daily cached rates
 
 ### Phase 2: Auth and onboarding
 - [ ] OTP send/verify, JWT, roles `buyer`, `artisan`, `admin`

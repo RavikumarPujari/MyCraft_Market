@@ -1,12 +1,14 @@
 # Craft Marketplace — API Contract
 
 > **Base URL (dev):** `http://localhost:5000`
-> **Money format:** Integer minor units (`totalMinor` in paise for `INR`, cents for `USD`), plus `currency`.
-> **Supported locales:** `en` (default), `hi`, `kn`, `ta`.
+> **Money format:** Integer minor units (`totalMinor` in paise for `INR`, cents for `USD`/`EUR`/`GBP`/`AED`, yen for `JPY`), plus `currency`.
+> **Supported locales:** `en` (default), `hi`, `kn`, `ta`. Missing translations fall back to `en`.
+> **Supported currencies:** `INR` (default), `USD`, `EUR`, `GBP`, `AED`, `JPY`.
+> **Public safety:** Only `status: "live"` products are returned. `embedding`, `media.sha256`, `media.phash`, `artisan.payoutRef`, `artisan.minHourlyRateMinor`, and `artisan.userId` are never exposed.
 
 ---
 
-## Step 1 — Health & Seed Data Shapes
+## Step 1 — Health
 
 ### `GET /api/health`
 Check API server and MongoDB Atlas connection status.
@@ -33,7 +35,7 @@ Check API server and MongoDB Atlas connection status.
     "code": "VALIDATION_ERROR",
     "message": "Invalid request data",
     "details": [
-      { "path": "query.limit", "message": "Expected number" }
+      { "path": "lang", "message": "Invalid option: expected one of \"en\"|\"hi\"|\"kn\"|\"ta\"" }
     ]
   }
 }
@@ -41,126 +43,264 @@ Check API server and MongoDB Atlas connection status.
 
 ---
 
-## Sample Seed Data Shapes (`npm run seed`)
+## Step 2 — Catalog API
 
-### Region
+### `GET /api/products`
+List live products with filtering, sorting, pagination, localization, and currency conversion.
+
+- **Auth:** None
+- **Query params:**
+  - `craft` (string, optional) — craft slug (e.g. `jaipur-blue-pottery`) or `ObjectId`
+  - `region` (string, optional) — region `ObjectId` or case-insensitive match on `state` / `cluster` (e.g. `Rajasthan`, `Jaipur`)
+  - `category` (string, optional) — category slug (e.g. `tableware`) or `ObjectId`
+  - `artisan` (string, optional) — artisan slug (e.g. `ramesh-kumawat`) or `ObjectId`
+  - `gi` (`"true"` | `"false"`, optional) — GI-tagged filter
+  - `eco` (`"true"` | `"false"`, optional) — eco-friendly filter
+  - `customizable` (`"true"` | `"false"`, optional) — customizable filter
+  - `minPriceMinor` (integer >= 0, optional) — minimum `price.totalMinor` (in base `INR` paise)
+  - `maxPriceMinor` (integer >= 0, optional) — maximum `price.totalMinor` (in base `INR` paise)
+  - `maxCraftingDays` (integer >= 1, optional) — maximum crafting days
+  - `q` (string, optional) — text search on title/description
+  - `sort` (`newest` | `price_asc` | `price_desc` | `crafting_days_asc`, default `newest`)
+  - `page` (integer >= 1, default `1`)
+  - `limit` (integer `1..50`, default `12`)
+  - `lang` (`en` | `hi` | `kn` | `ta`, default `en`)
+  - `currency` (`INR` | `USD` | `EUR` | `GBP` | `AED` | `JPY`, default `INR`)
+
+- **Example Response (`200 OK`):**
+
 ```json
 {
-  "_id": "675a...",
-  "state": "Rajasthan",
-  "cluster": "Jaipur Blue Pottery Cluster",
-  "location": {
-    "type": "Point",
-    "coordinates": [75.7873, 26.9124]
-  }
-}
-```
-
-### Craft
-```json
-{
-  "_id": "675a...",
-  "slug": "jaipur-blue-pottery",
-  "isGiTagged": true,
-  "giRegistryRef": "GI-144",
-  "regionId": "675a...",
-  "translations": {
-    "en": {
-      "name": "Jaipur Blue Pottery",
-      "story": "Turko-Persian glazed quartzware crafted without clay using powdered quartz, glass, and multani mitti."
-    },
-    "hi": {
-      "name": "जयपुर ब्लू पॉटरी",
-      "story": "बिना मिट्टी के क्वार्ट्ज पाउडर, कांच और मुल्तानी मिट्टी से बनी पारंपरिक नीली चमकदार कलाकृतियाँ।"
-    }
-  }
-}
-```
-
-### Artisan
-```json
-{
-  "_id": "675a...",
-  "userId": "675a...",
-  "slug": "ramesh-kumawat",
-  "displayName": "Ramesh Kumawat",
-  "regionId": "675a...",
-  "primaryCraftId": "675a...",
-  "generationsPracticed": 4,
-  "tools": ["Potter wheel", "Cobalt oxide brush", "Wood-fired kiln"],
-  "dailyCapacityUnits": 6,
-  "minHourlyRateMinor": 35000,
-  "verified": true,
-  "portraitKey": "artisans/ramesh-kumawat/portrait.jpg",
-  "translations": {
-    "en": { "bio": "Fourth-generation Jaipur blue pottery master specializing in lead-free cobalt floral glazes." },
-    "hi": { "bio": "जयपुर ब्लू पॉटरी के चौथी पीढ़ी के शिल्पकार, जो बिना सीसे के कोबाल्ट फूलों की कारीगरी में निपुण हैं।" }
-  },
-  "stats": {
-    "verifiedOutput": 142,
-    "bulkOrdersFulfilled": 9
-  }
-}
-```
-
-### Product
-```json
-{
-  "_id": "675a...",
-  "slug": "jaipur-cobalt-floral-serving-bowl",
-  "artisanId": "675a...",
-  "craftId": "675a...",
-  "categoryIds": ["675a...", "675a..."],
-  "status": "live",
-  "isGi": true,
-  "materials": ["Quartz powder", "Glass frit", "Multani mitti", "Cobalt oxide"],
-  "ecoFriendly": true,
-  "craftingDays": 5,
-  "customizable": true,
-  "stock": 18,
-  "editionSize": 50,
-  "translations": {
-    "en": {
+  "data": [
+    {
+      "id": "675a10000000000000000101",
+      "slug": "jaipur-cobalt-floral-serving-bowl",
+      "status": "live",
+      "isGi": true,
+      "materials": ["Quartz powder", "Glass frit", "Multani mitti", "Cobalt oxide"],
+      "ecoFriendly": true,
+      "craftingDays": 5,
+      "customizable": true,
+      "stock": 18,
+      "editionSize": 50,
+      "lang": "en",
       "title": "Cobalt Floral Blue Pottery Serving Bowl",
       "story": "Hand-painted over three days in Sanganer using lead-free turquoise and cobalt mineral glazes.",
-      "description": "8-inch glazed quartzware serving bowl fired once at 850C. Ideal for dry snacks or as a dining centerpiece."
-    },
-    "hi": {
-      "title": "कोबाल्ट फ्लोरल ब्लू पॉटरी सर्विंग बाउल",
-      "story": "सांगानेर में तीन दिनों तक हाथ से बिना सीसे वाले फ़िरोज़ी और कोबाल्ट रंगों से चित्रित।",
-      "description": "8 इंच का ग्लेज़्ड क्वार्ट्जवेयर सर्विंग बाउल, भोजन की मेज़ और उत्सव के उपहार के लिए उपयुक्त।"
-    }
-  },
-  "translationSource": {
-    "hi": "human_edited"
-  },
-  "media": [
-    {
-      "_id": "675a...",
-      "kind": "raw_photo",
-      "storageKey": "products/jaipur-cobalt-floral-serving-bowl/raw-1.jpg",
-      "sha256": "...",
-      "phash": "phash_..."
-    },
-    {
-      "_id": "675a...",
-      "kind": "ai_photo",
-      "storageKey": "products/jaipur-cobalt-floral-serving-bowl/clean-1.jpg",
-      "sha256": "...",
-      "phash": "phash_..."
+      "description": "8-inch glazed quartzware serving bowl fired once at 850C. Ideal for dry snacks or as a dining centerpiece.",
+      "media": [
+        {
+          "id": "675a10000000000000000201",
+          "kind": "raw_photo",
+          "storageKey": "products/jaipur-cobalt-floral-serving-bowl/raw-1.jpg"
+        },
+        {
+          "id": "675a10000000000000000202",
+          "kind": "ai_photo",
+          "storageKey": "products/jaipur-cobalt-floral-serving-bowl/clean-1.jpg"
+        }
+      ],
+      "price": {
+        "currency": "INR",
+        "totalMinor": 145000,
+        "artisanPayoutMinor": 101500,
+        "materialsMinor": 18000,
+        "packagingMinor": 8500,
+        "platformFeeMinor": 17000,
+        "marketReferenceMinor": 165000
+      },
+      "artisanId": "675a...",
+      "artisan": {
+        "id": "675a...",
+        "slug": "ramesh-kumawat",
+        "displayName": "Ramesh Kumawat",
+        "regionId": "675a...",
+        "region": {
+          "id": "675a...",
+          "state": "Rajasthan",
+          "cluster": "Jaipur Blue Pottery Cluster",
+          "location": { "type": "Point", "coordinates": [75.7873, 26.9124] }
+        },
+        "primaryCraftId": "675a...",
+        "generationsPracticed": 4,
+        "tools": ["Potter wheel", "Cobalt oxide brush", "Wood-fired kiln"],
+        "dailyCapacityUnits": 6,
+        "verified": true,
+        "portraitKey": "artisans/ramesh-kumawat/portrait.jpg",
+        "lang": "en",
+        "bio": "Fourth-generation Jaipur blue pottery master specializing in lead-free cobalt floral glazes.",
+        "stats": { "verifiedOutput": 142, "bulkOrdersFulfilled": 9 }
+      },
+      "craftId": "675a...",
+      "craft": {
+        "id": "675a...",
+        "slug": "jaipur-blue-pottery",
+        "isGiTagged": true,
+        "giRegistryRef": "GI-144",
+        "regionId": "675a...",
+        "lang": "en",
+        "name": "Jaipur Blue Pottery",
+        "story": "Turko-Persian glazed quartzware crafted without clay using powdered quartz, glass, and multani mitti."
+      },
+      "categories": [
+        { "id": "675a...", "slug": "tableware", "kind": "utility", "parentId": null, "lang": "en", "name": "Tableware" }
+      ],
+      "passportId": "675a...",
+      "createdAt": "2026-12-12T12:45:00.000Z"
     }
   ],
-  "price": {
-    "currency": "INR",
-    "totalMinor": 145000,
-    "artisanPayoutMinor": 101500,
-    "materialsMinor": 18000,
-    "packagingMinor": 8500,
-    "platformFeeMinor": 17000,
-    "marketReferenceMinor": 165000
+  "pagination": {
+    "page": 1,
+    "limit": 12,
+    "total": 10,
+    "totalPages": 1
   },
-  "passportId": "675a...",
-  "createdAt": "2026-12-12T12:45:00.000Z"
+  "meta": {
+    "lang": "en",
+    "currency": "INR"
+  }
 }
 ```
-> Note: Image embeddings are stored separately in the `mediaEmbeddings` collection (`{ productId, mediaId, embedding }`), not inside `products.media`.
+
+---
+
+### `GET /api/products/:slug`
+Fetch a single live product by slug.
+
+- **Auth:** None
+- **Path params:** `slug` (string)
+- **Query params:** `lang`, `currency`
+- **Response (`200 OK`):** `{ "data": <Product>, "meta": { "lang": "en", "currency": "INR" } }`
+- **Error (`404 Not Found`):** `code: "PRODUCT_NOT_FOUND"`
+
+---
+
+### `GET /api/artisans`
+List artisan profiles.
+
+- **Auth:** None
+- **Query params:**
+  - `craft` (string, optional) — craft slug or `ObjectId`
+  - `region` (string, optional) — region `ObjectId` or state/cluster name
+  - `verified` (`"true"` | `"false"`, optional)
+  - `page` (integer >= 1, default `1`)
+  - `limit` (integer `1..50`, default `12`)
+  - `lang` (`en` | `hi` | `kn` | `ta`, default `en`)
+- **Example Response (`200 OK`):**
+
+```json
+{
+  "data": [
+    {
+      "id": "675a...",
+      "slug": "lakshmi-narayana",
+      "displayName": "Lakshmi Narayana",
+      "regionId": "675a...",
+      "region": {
+        "id": "675a...",
+        "state": "Karnataka",
+        "cluster": "Channapatna Toy Cluster",
+        "location": { "type": "Point", "coordinates": [77.2067, 12.6518] }
+      },
+      "primaryCraftId": "675a...",
+      "primaryCraft": {
+        "id": "675a...",
+        "slug": "channapatna-wooden-craft",
+        "isGiTagged": true,
+        "giRegistryRef": "GI-50",
+        "regionId": "675a...",
+        "lang": "en",
+        "name": "Channapatna Lacquerware",
+        "story": "Turned ivory-wood toys and home accents finished with non-toxic vegetable dyes and natural lac."
+      },
+      "generationsPracticed": 3,
+      "tools": ["Wood turning lathe", "Screw pine leaf polisher", "Natural lac"],
+      "dailyCapacityUnits": 12,
+      "verified": true,
+      "portraitKey": "artisans/lakshmi-narayana/portrait.jpg",
+      "lang": "en",
+      "bio": "Channapatna woodturner creating child-safe lacquered toys and desk organizers from ivory wood.",
+      "stats": { "verifiedOutput": 210, "bulkOrdersFulfilled": 14 }
+    }
+  ],
+  "pagination": { "page": 1, "limit": 12, "total": 4, "totalPages": 1 },
+  "meta": { "lang": "en" }
+}
+```
+
+---
+
+### `GET /api/artisans/:slug`
+Fetch an artisan profile along with their `live` products.
+
+- **Auth:** None
+- **Path params:** `slug` (string)
+- **Query params:** `lang`, `currency`
+- **Response (`200 OK`):** `{ "data": { ...Artisan, "products": [<Product>, ...] }, "meta": { "lang": "en", "currency": "INR" } }`
+- **Error (`404 Not Found`):** `code: "ARTISAN_NOT_FOUND"`
+
+---
+
+### `GET /api/crafts`
+List craft forms.
+
+- **Auth:** None
+- **Query params:** `region` (optional), `gi` (`"true"` | `"false"`, optional), `lang` (default `en`)
+- **Example Response (`200 OK`):**
+
+```json
+{
+  "data": [
+    {
+      "id": "675a...",
+      "slug": "jaipur-blue-pottery",
+      "isGiTagged": true,
+      "giRegistryRef": "GI-144",
+      "region": {
+        "id": "675a...",
+        "state": "Rajasthan",
+        "cluster": "Jaipur Blue Pottery Cluster",
+        "location": { "type": "Point", "coordinates": [75.7873, 26.9124] }
+      },
+      "lang": "en",
+      "name": "Jaipur Blue Pottery",
+      "story": "Turko-Persian glazed quartzware crafted without clay using powdered quartz, glass, and multani mitti."
+    }
+  ],
+  "meta": { "lang": "en" }
+}
+```
+
+---
+
+### `GET /api/regions`
+List craft regions/clusters.
+
+- **Auth:** None
+- **Query params:** `state` (string, optional, case-insensitive match)
+- **Example Response (`200 OK`):**
+
+```json
+{
+  "data": [
+    {
+      "id": "675a...",
+      "state": "Bihar",
+      "cluster": "Madhubani Mithila Cluster",
+      "location": {
+        "type": "Point",
+        "coordinates": [86.0717, 26.3484]
+      }
+    }
+  ]
+}
+```
+
+---
+
+## Sample Seed Data (`npm run seed`)
+The database is seeded with:
+- **4 Regions:** `Rajasthan` (Jaipur Blue Pottery Cluster), `Bihar` (Madhubani Mithila Cluster), `Uttar Pradesh` (Varanasi Handloom Cluster), `Karnataka` (Channapatna Toy Cluster).
+- **4 GI Crafts:** `jaipur-blue-pottery` (`GI-144`), `madhubani-painting` (`GI-119`), `banarasi-handloom` (`GI-99`), `channapatna-wooden-craft` (`GI-50`) with `en` + `hi` translations.
+- **6 Categories:** `tableware`, `wall-art`, `apparel-textiles`, `living-room`, `festive-gifting`, `corporate-gifting`.
+- **4 Artisans:** `ramesh-kumawat`, `sita-devi-mithila`, `iqbal-ansari`, `lakshmi-narayana`.
+- **10 Live Products** (with `en` + `hi` translations, `INR` price breakdowns, `Passports`, `ProvenanceEvents`, `MediaEmbeddings`, and `PriceSuggestions`).
