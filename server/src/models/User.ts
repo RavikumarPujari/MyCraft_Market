@@ -4,7 +4,8 @@ export type UserRole = 'buyer' | 'artisan' | 'admin';
 export type SupportedLanguage = 'en' | 'hi' | 'kn' | 'ta';
 
 export interface IUser extends Document {
-  phone: string;
+  phone: string; // AES-256-GCM encrypted E.164 phone
+  phoneHash: string; // HMAC-SHA256 for lookup & unique index
   email?: string;
   role: UserRole;
   preferredLanguage: SupportedLanguage;
@@ -15,7 +16,8 @@ export interface IUser extends Document {
 
 const userSchema = new Schema<IUser>(
   {
-    phone: { type: String, required: true, trim: true, unique: true },
+    phone: { type: String, required: true, trim: true },
+    phoneHash: { type: String, required: true, unique: true, trim: true },
     email: { type: String, trim: true, lowercase: true, sparse: true },
     role: { type: String, enum: ['buyer', 'artisan', 'admin'], default: 'buyer', required: true },
     preferredLanguage: { type: String, enum: ['en', 'hi', 'kn', 'ta'], default: 'en' },

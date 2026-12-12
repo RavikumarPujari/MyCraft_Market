@@ -1,4 +1,5 @@
 import { connectDB, disconnectDB } from '../config/db';
+import { env } from '../config/env';
 import { logger } from '../config/logger';
 import {
   Artisan,
@@ -13,6 +14,7 @@ import {
   Region,
   User,
 } from '../models';
+import { encryptField, hmacSha256, normalizePhoneE164 } from '../utils/crypto';
 import { sha256Hex, stableStringify } from '../utils/hash';
 
 function deterministicMockEmbedding(seedStr: string, dim: number): number[] {
@@ -35,7 +37,38 @@ async function seed(): Promise<void> {
 
   const existingProducts = await Product.countDocuments();
   if (existingProducts > 0) {
-    logger.info({ existingProducts }, 'Database already seeded; skipping to preserve append-only provenanceEvents');
+    // Ensure existing seeded users have encrypted phones, phoneHash, and admin user exists
+    const existingUsers = await User.find();
+    for (const u of existingUsers) {
+      if (!u.phoneHash && u.phone) {
+        const e164 = normalizePhoneE164(u.phone);
+        u.phoneHash = hmacSha256(e164);
+        u.phone = encryptField(e164);
+        await u.save();
+      }
+    }
+    const adminE164 = normalizePhoneE164(env.ADMIN_SEED_PHONE);
+    const adminHash = hmacSha256(adminE164);
+    await User.findOneAndUpdate(
+      { phoneHash: adminHash },
+      {
+        $setOnInsert: {
+          phone: encryptField(adminE164),
+          phoneHash: adminHash,
+          email: 'admin@craftmarket.in',
+          preferredLanguage: 'en',
+          preferredCurrency: 'INR',
+        },
+        $set: { role: 'admin' },
+      },
+      { upsert: true },
+    );
+    await Artisan.updateOne({ slug: 'ramesh-kumawat' }, { $set: { verified: true } });
+
+    logger.info(
+      { existingProducts },
+      'Database already seeded; ensured encrypted phones and admin user',
+    );
     await disconnectDB();
     return;
   }
@@ -174,14 +207,31 @@ async function seed(): Promise<void> {
 
   const [catTableware, catWallArt, catTextiles, catLivingRoom, catFestive, catCorporate] = categories;
 
-  // 4. Users (4 artisans + 1 buyer + 1 admin)
+  // 4. Users (4 artisans + 1 buyer + 1 admin with field-encrypted phones)
+  const makeUserDoc = (
+    rawPhone: string,
+    email: string,
+    role: 'buyer' | 'artisan' | 'admin',
+    preferredLanguage: 'en' | 'hi' | 'kn' | 'ta',
+  ) => {
+    const e164 = normalizePhoneE164(rawPhone);
+    return {
+      phone: encryptField(e164),
+      phoneHash: hmacSha256(e164),
+      email,
+      role,
+      preferredLanguage,
+      preferredCurrency: 'INR',
+    };
+  };
+
   const users = await User.insertMany([
-    { phone: '+919829000001', email: 'ramesh.pottery@example.in', role: 'artisan', preferredLanguage: 'hi', preferredCurrency: 'INR' },
-    { phone: '+919431000002', email: 'sita.mithila@example.in', role: 'artisan', preferredLanguage: 'hi', preferredCurrency: 'INR' },
-    { phone: '+919415000003', email: 'iqbal.weaver@example.in', role: 'artisan', preferredLanguage: 'hi', preferredCurrency: 'INR' },
-    { phone: '+919845000004', email: 'lakshmi.channapatna@example.in', role: 'artisan', preferredLanguage: 'kn', preferredCurrency: 'INR' },
-    { phone: '+919811000010', email: 'buyer.demo@example.in', role: 'buyer', preferredLanguage: 'en', preferredCurrency: 'INR' },
-    { phone: '+919811000099', email: 'admin@craftmarket.in', role: 'admin', preferredLanguage: 'en', preferredCurrency: 'INR' },
+    makeUserDoc('+919829000001', 'ramesh.pottery@example.in', 'artisan', 'hi'),
+    makeUserDoc('+919431000002', 'sita.mithila@example.in', 'artisan', 'hi'),
+    makeUserDoc('+919415000003', 'iqbal.weaver@example.in', 'artisan', 'hi'),
+    makeUserDoc('+919845000004', 'lakshmi.channapatna@example.in', 'artisan', 'kn'),
+    makeUserDoc('+919811000010', 'buyer.demo@example.in', 'buyer', 'en'),
+    makeUserDoc(env.ADMIN_SEED_PHONE, 'admin@craftmarket.in', 'admin', 'en'),
   ]);
 
   // 5. Artisans

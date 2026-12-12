@@ -6,7 +6,9 @@ import { env } from './config/env';
 import { logger } from './config/logger';
 import { errorHandler, notFoundHandler } from './middleware/errorHandler';
 import { apiRateLimiter } from './middleware/rateLimit';
+import adminRouter from './routes/admin';
 import artisansRouter from './routes/artisans';
+import authRouter from './routes/auth';
 import craftsRouter from './routes/crafts';
 import healthRouter from './routes/health';
 import productsRouter from './routes/products';
@@ -45,6 +47,8 @@ export function createApp() {
 
   app.use('/api', apiRateLimiter);
   app.use('/api/health', healthRouter);
+  app.use('/api/auth', authRouter);
+  app.use('/api/admin', adminRouter);
   app.use('/api/products', productsRouter);
   app.use('/api/artisans', artisansRouter);
   app.use('/api/crafts', craftsRouter);

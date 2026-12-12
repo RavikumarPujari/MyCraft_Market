@@ -25,3 +25,16 @@ export const authRateLimiter = rateLimit({
     },
   },
 });
+
+export const otpIpRateLimiter = rateLimit({
+  windowMs: 10 * 60 * 1000, // 10 minutes
+  max: 15,
+  standardHeaders: 'draft-8',
+  legacyHeaders: false,
+  message: {
+    error: {
+      code: 'OTP_IP_RATE_LIMITED',
+      message: 'Too many OTP requests from this IP, please try again later.',
+    },
+  },
+});
