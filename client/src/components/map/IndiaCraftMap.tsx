@@ -8,7 +8,7 @@ import type { Region } from '@/types/domain';
 
 interface IndiaCraftMapProps {
   regions: Region[];
-  selectedRegionSlug: string | null;
+  selectedRegionId: string | null;
   onSelectRegion: (region: Region | null) => void;
   className?: string;
 }
@@ -38,14 +38,24 @@ const INDIA_PATH_D = (() => {
     .concat(' Z');
 })();
 
+function shortClusterLabel(cluster: string): string {
+  return cluster.split(' ')[0] ?? cluster;
+}
+
 export function IndiaCraftMap({
   regions,
-  selectedRegionSlug,
+  selectedRegionId,
   onSelectRegion,
   className,
 }: IndiaCraftMapProps) {
   const { t } = useTranslation();
-  const activeRegion = regions.find((r) => r.slug === selectedRegionSlug) ?? null;
+  const activeRegion =
+    regions.find(
+      (r) =>
+        r.id === selectedRegionId ||
+        r.state.toLowerCase() === (selectedRegionId ?? '').toLowerCase() ||
+        r.cluster.toLowerCase() === (selectedRegionId ?? '').toLowerCase()
+    ) ?? null;
 
   return (
     <section
@@ -89,10 +99,10 @@ export function IndiaCraftMap({
 
           {/* Accessible HTML Pin Overlays aligned to exact GeoJSON projections */}
           {regions.map((region) => {
-            const [x, y] = projectPoint(region.coordinates);
+            const [x, y] = projectPoint(region.location.coordinates);
             const leftPct = (x / SVG_WIDTH) * 100;
             const topPct = (y / SVG_HEIGHT) * 100;
-            const isSelected = region.slug === selectedRegionSlug;
+            const isSelected = activeRegion?.id === region.id;
 
             return (
               <button
@@ -101,7 +111,7 @@ export function IndiaCraftMap({
                 onClick={() => onSelectRegion(isSelected ? null : region)}
                 style={{ left: `${leftPct}%`, top: `${topPct}%` }}
                 aria-pressed={isSelected}
-                aria-label={`${region.name}, ${region.state} — ${region.highlightCraft}`}
+                aria-label={`${region.cluster}, ${region.state}`}
                 className={cn(
                   'group absolute -translate-x-1/2 -translate-y-1/2 rounded-full border px-2 py-1 text-[10px] font-bold shadow transition-transform focus-visible:z-20',
                   isSelected
@@ -117,7 +127,7 @@ export function IndiaCraftMap({
                     )}
                     aria-hidden="true"
                   />
-                  {region.name}
+                  {shortClusterLabel(region.cluster)}
                 </span>
               </button>
             );
@@ -127,7 +137,7 @@ export function IndiaCraftMap({
         {/* Cluster List & Active Summary */}
         <div className="space-y-2.5 md:col-span-6">
           {regions.map((region) => {
-            const isSelected = region.slug === selectedRegionSlug;
+            const isSelected = activeRegion?.id === region.id;
             return (
               <button
                 key={region.id}
@@ -150,22 +160,30 @@ export function IndiaCraftMap({
                     aria-hidden="true"
                   />
                   <div>
-                    <p className="text-sm font-semibold text-foreground">
-                      {region.name}, {region.state}
+                    <p className="text-sm font-semibold text-foreground">{region.cluster}</p>
+                    <p className="text-xs text-muted-foreground">
+                      {region.state}
+                      {region.highlightCraft ? ` · ${region.highlightCraft}` : ''}
                     </p>
-                    <p className="text-xs text-muted-foreground">{region.highlightCraft}</p>
                   </div>
                 </div>
-                <Badge variant={isSelected ? 'default' : 'outline'}>
-                  {t('map.craftCount', { count: region.craftCount })}
-                </Badge>
+                {region.craftCount ? (
+                  <Badge variant={isSelected ? 'default' : 'outline'}>
+                    {t('map.craftCount', { count: region.craftCount })}
+                  </Badge>
+                ) : (
+                  <Badge variant={isSelected ? 'default' : 'outline'}>{region.state}</Badge>
+                )}
               </button>
             );
           })}
 
           {activeRegion ? (
             <p className="pt-1 text-xs font-semibold text-primary">
-              {t('map.selectedCluster', { name: activeRegion.name, state: activeRegion.state })}
+              {t('map.selectedCluster', {
+                name: activeRegion.cluster,
+                state: activeRegion.state,
+              })}
             </p>
           ) : null}
         </div>

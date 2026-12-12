@@ -11,7 +11,10 @@
     "bulkGifting": "Bulk & Gifting",
     "artisanStudio": "Artisan Studio",
     "about": "About",
-    "cart": "Cart"
+    "cart": "Cart",
+    "signIn": "Sign In",
+    "signOut": "Sign Out",
+    "admin": "Admin"
   },
   "switcher": {
     "languageLabel": "Language",
@@ -166,6 +169,18 @@
     "offlineNote": "Offline GeoJSON India Map",
     "craftCount": "{{count}} crafts",
     "selectedCluster": "Filtering by {{name}}, {{state}}"
+  },
+  "auth": {
+    "title": "Phone OTP Sign In",
+    "subtitle": "Sign in with your 10-digit Indian mobile number to manage commissions, Artisan Studio, or verification queues.",
+    "phoneLabel": "Mobile Number (+91)",
+    "sendOtp": "Send 6-digit OTP",
+    "sendingOtp": "Sending OTP...",
+    "otpSentTo": "OTP sent to {{phone}}.",
+    "otpLabel": "6-digit OTP",
+    "changePhone": "Change number",
+    "verifyBtn": "Verify & Sign In",
+    "verifying": "Verifying..."
   },
   "footer": {
     "mission": "Preserving regional Indian craft traditions with transparent pricing, GI provenance, and respectful AI.",

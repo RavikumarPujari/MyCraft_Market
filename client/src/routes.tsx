@@ -1,7 +1,9 @@
 import { createBrowserRouter } from 'react-router-dom';
+import { ProtectedRoute } from '@/components/auth/ProtectedRoute';
 import { LocaleLayout } from '@/components/layout/LocaleLayout';
 import { RootRedirect } from '@/components/layout/RootRedirect';
 import { About } from '@/pages/About';
+import { Admin } from '@/pages/Admin';
 import { Artisan } from '@/pages/Artisan';
 import { Bulk } from '@/pages/Bulk';
 import { Cart } from '@/pages/Cart';
@@ -9,6 +11,7 @@ import { Category } from '@/pages/Category';
 import { Checkout } from '@/pages/Checkout';
 import { CraftStories } from '@/pages/CraftStories';
 import { Home } from '@/pages/Home';
+import { Login } from '@/pages/Login';
 import { NotFound } from '@/pages/NotFound';
 import { Product } from '@/pages/Product';
 import { Studio } from '@/pages/Studio';
@@ -24,6 +27,7 @@ export const router = createBrowserRouter([
     element: <LocaleLayout />,
     children: [
       { index: true, element: <Home /> },
+      { path: 'login', element: <Login /> },
       { path: 'stories', element: <CraftStories /> },
       { path: 'category', element: <Category /> },
       { path: 'category/:slug', element: <Category /> },
@@ -32,7 +36,22 @@ export const router = createBrowserRouter([
       { path: 'verify', element: <Verify /> },
       { path: 'verify/:code', element: <Verify /> },
       { path: 'bulk', element: <Bulk /> },
-      { path: 'studio', element: <Studio /> },
+      {
+        path: 'studio',
+        element: (
+          <ProtectedRoute allowedRoles={['artisan', 'admin']} allowBecomeArtisan>
+            <Studio />
+          </ProtectedRoute>
+        ),
+      },
+      {
+        path: 'admin',
+        element: (
+          <ProtectedRoute allowedRoles={['admin']}>
+            <Admin />
+          </ProtectedRoute>
+        ),
+      },
       { path: 'about', element: <About /> },
       { path: 'cart', element: <Cart /> },
       { path: 'checkout', element: <Checkout /> },

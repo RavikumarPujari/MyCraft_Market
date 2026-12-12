@@ -2,28 +2,94 @@ export const SUPPORTED_LANGUAGES = ['en', 'hi', 'kn', 'ta'] as const;
 export type SupportedLang = (typeof SUPPORTED_LANGUAGES)[number];
 
 export type CurrencyCode = 'INR';
+export type UserRole = 'buyer' | 'artisan' | 'admin';
+export type ProductStatus = 'live' | 'draft' | 'awaiting_artisan' | 'awaiting_admin';
 
-export interface LocalizedContent {
-  en: { title: string; story: string };
-  hi: { title: string; story: string };
+export interface GeoPoint {
+  type: 'Point';
+  coordinates: [number, number];
 }
 
-export interface MoneyAmount {
-  paise: number;
+export interface Region {
+  id: string;
+  state: string;
+  cluster: string;
+  location: GeoPoint;
+  craftCount?: number;
+  highlightCraft?: string;
+}
+
+export interface Craft {
+  id: string;
+  slug: string;
+  isGiTagged: boolean;
+  giRegistryRef?: string | null;
+  regionId?: string;
+  region?: Region;
+  lang: SupportedLang;
+  name: string;
+  story: string;
+  traditionTag?: string;
+  heroImage?: string;
+  translations?: {
+    en: { name: string; story: string };
+    hi: { name: string; story: string };
+  };
+}
+
+export interface CategoryRef {
+  id: string;
+  slug: string;
+  kind: string;
+  parentId: string | null;
+  lang: SupportedLang;
+  name: string;
+}
+
+export interface MediaItem {
+  id: string;
+  kind: 'raw_photo' | 'ai_photo' | 'voice_note' | string;
+  storageKey: string;
+  url?: string;
+}
+
+export interface ProductPrice {
   currency: CurrencyCode;
+  totalMinor: number;
+  artisanPayoutMinor: number;
+  materialsMinor: number;
+  packagingMinor: number;
+  platformFeeMinor: number;
+  marketReferenceMinor?: number;
 }
 
-export interface ProductImages {
-  raw: string;
-  enhanced: string;
-  gallery: string[];
+export interface ArtisanStats {
+  verifiedOutput: number;
+  bulkOrdersFulfilled: number;
 }
 
-export interface PriceSplit {
-  artisanPercent: number;
-  materialsPercent: number;
-  logisticsPercent: number;
-  platformPercent: number;
+export interface Artisan {
+  id: string;
+  slug: string;
+  displayName: string;
+  regionId: string;
+  region?: Region;
+  primaryCraftId: string;
+  primaryCraft?: Craft;
+  generationsPracticed: number;
+  tools: string[];
+  dailyCapacityUnits: number;
+  verified: boolean;
+  portraitKey?: string | null;
+  lang: SupportedLang;
+  bio: string;
+  stats: ArtisanStats;
+  workshopImages?: string[];
+  products?: Product[];
+  translations?: {
+    en: { bio: string; craftName?: string };
+    hi: { bio: string; craftName?: string };
+  };
 }
 
 export interface VoiceCaption {
@@ -40,96 +106,121 @@ export interface VoiceNote {
   captions: VoiceCaption[];
 }
 
-export interface CraftRef {
-  id: string;
-  slug: string;
-  name: string;
-  giRegistered: boolean;
-}
-
-export interface RegionRef {
-  id: string;
-  slug: string;
-  name: string;
-  state: string;
-  coordinates: [number, number];
-}
-
-export interface ArtisanRef {
-  id: string;
-  slug: string;
-  name: string;
-  cluster: string;
-  lineageYears: number;
-  avatarUrl: string;
-}
-
 export interface Product {
   id: string;
   slug: string;
+  status: ProductStatus;
+  isGi: boolean;
+  materials: string[];
+  ecoFriendly: boolean;
+  craftingDays: number;
+  customizable: boolean;
+  stock: number;
+  editionSize: number;
+  lang: SupportedLang;
   title: string;
   story: string;
-  translations: LocalizedContent;
-  price: MoneyAmount;
-  images: ProductImages;
-  craft: CraftRef;
-  region: RegionRef;
-  artisan: ArtisanRef;
-  isGi: boolean;
-  craftingDays: number;
-  ecoFriendly: boolean;
-  customizable: boolean;
-  passportCode: string;
+  description: string;
+  media: MediaItem[];
+  price: ProductPrice;
+  artisanId: string;
+  artisan?: Artisan;
+  craftId: string;
+  craft?: Craft;
+  categories?: CategoryRef[];
+  passportId?: string;
+  createdAt: string;
   careNote?: string;
   imperfectionNote?: string;
-  priceSplit?: PriceSplit;
   voiceNote?: VoiceNote;
-}
-
-export interface Artisan {
-  id: string;
-  slug: string;
-  name: string;
-  craftName: string;
-  region: string;
-  state: string;
-  lineageYears: number;
-  generation: number;
-  bio: string;
-  translations: {
-    en: { bio: string; craftName: string };
-    hi: { bio: string; craftName: string };
+  translations?: {
+    en: { title: string; story: string; description?: string };
+    hi: { title: string; story: string; description?: string };
   };
-  avatarUrl: string;
-  workshopImages: string[];
-  verifiedPiecesCount: number;
-  acceptsCommissions: boolean;
 }
 
-export interface Craft {
-  id: string;
-  slug: string;
-  name: string;
-  traditionTag: string;
-  regionName: string;
-  summary: string;
-  translations: {
-    en: { name: string; summary: string };
-    hi: { name: string; summary: string };
+export interface PaginationMeta {
+  page: number;
+  limit: number;
+  total: number;
+  totalPages: number;
+}
+
+export interface ApiMeta {
+  lang?: SupportedLang;
+  currency?: CurrencyCode;
+}
+
+export interface ApiListResponse<T> {
+  data: T[];
+  pagination?: PaginationMeta;
+  meta?: ApiMeta;
+}
+
+export interface ApiItemResponse<T> {
+  data: T;
+  meta?: ApiMeta;
+}
+
+export interface ApiErrorDetail {
+  path?: string;
+  message: string;
+}
+
+export interface ApiErrorPayload {
+  error: {
+    code: string;
+    message: string;
+    details?: ApiErrorDetail[];
   };
-  isGi: boolean;
-  giNumber?: string;
-  heroImage: string;
 }
 
-export interface Region {
+export interface AuthUser {
   id: string;
-  slug: string;
-  name: string;
-  state: string;
-  coordinates: [number, number];
-  craftCount: number;
-  highlightCraft: string;
+  role: UserRole;
+  preferredLanguage: SupportedLang;
+  preferredCurrency: CurrencyCode;
+  createdAt: string;
+}
+
+export interface OtpRequestResponse {
+  message: string;
+  expiresInSeconds: number;
+  devCode?: string;
+}
+
+export interface AuthSessionResponse {
+  accessToken: string;
+  refreshToken: string;
+  expiresInSeconds: number;
+  user: AuthUser;
+}
+
+export interface BecomeArtisanPayload {
+  displayName: string;
+  regionId: string;
+  primaryCraftId: string;
+  generationsPracticed: number;
+  tools: string[];
+  dailyCapacityUnits: number;
+  bio: {
+    en: string;
+    hi?: string;
+  };
+}
+
+export interface BecomeArtisanResponse {
+  accessToken: string;
+  user: AuthUser;
+  artisan: Artisan;
+}
+
+export interface HealthResponse {
+  status: string;
+  service: string;
+  db: string;
+  uptime: number;
+  timestamp: string;
 }
 
 export interface PassportRecord {

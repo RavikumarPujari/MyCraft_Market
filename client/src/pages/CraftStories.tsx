@@ -3,12 +3,14 @@ import { useQuery } from '@tanstack/react-query';
 import { ArrowRight, MapPin, RotateCcw, ShieldCheck, Tag } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import { Link, useParams, useSearchParams } from 'react-router-dom';
-import { artisansApi, craftsApi, regionsApi } from '@/api';
+import { artisansApi, craftsApi, getApiErrorMessage, regionsApi } from '@/api';
+import { CardGridSkeleton, ErrorBanner } from '@/components/layout/QueryState';
 import { IndiaCraftMap } from '@/components/map/IndiaCraftMap';
 import { Badge } from '@/components/ui/badge';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent, CardFooter, CardHeader, CardTitle } from '@/components/ui/card';
 import { isSupportedLang } from '@/lib/i18n';
+import { resolveMediaUrl } from '@/lib/media';
 import { cn } from '@/lib/utils';
 
 export function CraftStories() {
@@ -22,8 +24,18 @@ export function CraftStories() {
   const giOnly = searchParams.get('gi') === '1';
 
   const craftsQuery = useQuery({
-    queryKey: ['crafts', activeLang],
-    queryFn: () => craftsApi.list(activeLang),
+    queryKey: ['crafts', activeLang, selectedRegion, giOnly],
+    queryFn: () =>
+      craftsApi.list({
+        lang: activeLang,
+        region: selectedRegion !== 'all' ? selectedRegion : undefined,
+        gi: giOnly ? 'true' : undefined,
+      }),
+  });
+
+  const allCraftsQuery = useQuery({
+    queryKey: ['crafts', activeLang, 'all'],
+    queryFn: () => craftsApi.list({ lang: activeLang }),
   });
 
   const regionsQuery = useQuery({
@@ -33,43 +45,24 @@ export function CraftStories() {
 
   const artisansQuery = useQuery({
     queryKey: ['artisans', activeLang],
-    queryFn: () => artisansApi.list(activeLang),
+    queryFn: () => artisansApi.list({ lang: activeLang, limit: 20 }),
   });
 
   const crafts = useMemo(() => craftsQuery.data ?? [], [craftsQuery.data]);
   const regions = useMemo(() => regionsQuery.data ?? [], [regionsQuery.data]);
-  const artisans = useMemo(() => artisansQuery.data ?? [], [artisansQuery.data]);
+  const artisans = useMemo(() => artisansQuery.data?.data ?? [], [artisansQuery.data]);
 
-  const selectedRegionSlug = useMemo(() => {
-    if (selectedRegion === 'all') return null;
-    return (
-      regions.find(
-        (r) => r.slug === selectedRegion || r.name.toLowerCase() === selectedRegion.toLowerCase()
-      )?.slug ?? null
+  const traditions = useMemo(() => {
+    const source = allCraftsQuery.data ?? crafts;
+    return Array.from(
+      new Set(source.map((craft) => craft.traditionTag).filter((v): v is string => Boolean(v)))
     );
-  }, [regions, selectedRegion]);
-
-  const traditions = useMemo(
-    () => Array.from(new Set(crafts.map((craft) => craft.traditionTag))),
-    [crafts]
-  );
+  }, [allCraftsQuery.data, crafts]);
 
   const filteredCrafts = useMemo(() => {
-    const matchedRegion = regions.find(
-      (r) => r.slug === selectedRegion || r.name.toLowerCase() === selectedRegion.toLowerCase()
-    );
-    const regionMatchName = matchedRegion?.name ?? selectedRegion;
-
-    return crafts.filter((craft) => {
-      const matchesRegion =
-        selectedRegion === 'all' ||
-        craft.regionName.toLowerCase().includes(regionMatchName.toLowerCase());
-      const matchesTradition =
-        selectedTradition === 'all' || craft.traditionTag === selectedTradition;
-      const matchesGi = !giOnly || craft.isGi;
-      return matchesRegion && matchesTradition && matchesGi;
-    });
-  }, [crafts, regions, selectedRegion, selectedTradition, giOnly]);
+    if (selectedTradition === 'all') return crafts;
+    return crafts.filter((craft) => craft.traditionTag === selectedTradition);
+  }, [crafts, selectedTradition]);
 
   const updateFilter = (key: 'region' | 'tradition' | 'gi', value: string | null) => {
     const next = new URLSearchParams(searchParams);
@@ -108,11 +101,18 @@ export function CraftStories() {
       </header>
 
       {/* Interactive India Craft Cluster Map */}
-      <IndiaCraftMap
-        regions={regions}
-        selectedRegionSlug={selectedRegionSlug}
-        onSelectRegion={(region) => updateFilter('region', region?.name ?? null)}
-      />
+      {regionsQuery.isError ? (
+        <ErrorBanner
+          message={getApiErrorMessage(regionsQuery.error)}
+          onRetry={() => void regionsQuery.refetch()}
+        />
+      ) : (
+        <IndiaCraftMap
+          regions={regions}
+          selectedRegionId={selectedRegion === 'all' ? null : selectedRegion}
+          onSelectRegion={(region) => updateFilter('region', region?.id ?? null)}
+        />
+      )}
 
       {/* Region and Tradition Filter Bar */}
       <section
@@ -136,12 +136,13 @@ export function CraftStories() {
               <button
                 key={region.id}
                 type="button"
-                onClick={() => updateFilter('region', region.name)}
+                onClick={() => updateFilter('region', region.id)}
                 className={chipClass(
-                  selectedRegion === region.name || selectedRegion === region.slug
+                  selectedRegion === region.id ||
+                    selectedRegion.toLowerCase() === region.state.toLowerCase()
                 )}
               >
-                {region.name}, {region.state}
+                {region.cluster}, {region.state}
               </button>
             ))}
           </div>
@@ -198,7 +199,14 @@ export function CraftStories() {
       </section>
 
       {/* Craft Story Grid */}
-      {filteredCrafts.length === 0 ? (
+      {craftsQuery.isLoading ? (
+        <CardGridSkeleton count={4} columnsClass="grid gap-6 md:grid-cols-2" />
+      ) : craftsQuery.isError ? (
+        <ErrorBanner
+          message={getApiErrorMessage(craftsQuery.error)}
+          onRetry={() => void craftsQuery.refetch()}
+        />
+      ) : filteredCrafts.length === 0 ? (
         <div className="rounded-xl border border-border bg-card p-8 text-center">
           <p className="text-base text-muted-foreground">{t('stories.emptyState')}</p>
           <Button type="button" variant="outline" className="mt-4" onClick={resetFilters}>
@@ -209,9 +217,7 @@ export function CraftStories() {
         <div className="grid gap-6 md:grid-cols-2">
           {filteredCrafts.map((craft) => {
             const matchingArtisans = artisans.filter(
-              (a) =>
-                a.craftName.toLowerCase() === craft.name.toLowerCase() ||
-                craft.regionName.toLowerCase().includes(a.region.toLowerCase())
+              (a) => a.primaryCraftId === craft.id || a.primaryCraft?.slug === craft.slug
             );
 
             return (
@@ -222,16 +228,16 @@ export function CraftStories() {
                 <div>
                   <div className="relative aspect-[16/9] overflow-hidden bg-muted">
                     <img
-                      src={craft.heroImage}
+                      src={resolveMediaUrl(craft.heroImage)}
                       alt={craft.name}
                       loading="lazy"
                       className="h-full w-full object-cover"
                     />
                     <div className="absolute left-3 top-3 flex flex-wrap gap-2">
-                      {craft.isGi ? (
+                      {craft.isGiTagged ? (
                         <Badge variant="verified">
                           {t('home.giRegistered')}
-                          {craft.giNumber ? ` · ${craft.giNumber}` : ''}
+                          {craft.giRegistryRef ? ` · ${craft.giRegistryRef}` : ''}
                         </Badge>
                       ) : (
                         <Badge variant="ochre">{t('home.heritageCraft')}</Badge>
@@ -241,20 +247,24 @@ export function CraftStories() {
 
                   <CardHeader className="space-y-2 pb-3">
                     <div className="flex flex-wrap gap-2">
-                      <Badge variant="outline" className="gap-1">
-                        <MapPin className="h-3 w-3" aria-hidden="true" />
-                        {craft.regionName}
-                      </Badge>
-                      <Badge variant="outline" className="gap-1">
-                        <Tag className="h-3 w-3" aria-hidden="true" />
-                        {craft.traditionTag}
-                      </Badge>
+                      {craft.region ? (
+                        <Badge variant="outline" className="gap-1">
+                          <MapPin className="h-3 w-3" aria-hidden="true" />
+                          {craft.region.cluster}, {craft.region.state}
+                        </Badge>
+                      ) : null}
+                      {craft.traditionTag ? (
+                        <Badge variant="outline" className="gap-1">
+                          <Tag className="h-3 w-3" aria-hidden="true" />
+                          {craft.traditionTag}
+                        </Badge>
+                      ) : null}
                     </div>
                     <CardTitle className="text-2xl">{craft.name}</CardTitle>
                   </CardHeader>
 
                   <CardContent className="space-y-4">
-                    <p className="text-sm leading-relaxed text-muted-foreground">{craft.summary}</p>
+                    <p className="text-sm leading-relaxed text-muted-foreground">{craft.story}</p>
 
                     {matchingArtisans.length > 0 ? (
                       <div className="space-y-2 rounded-lg border border-border bg-card p-3">
@@ -269,11 +279,11 @@ export function CraftStories() {
                               className="inline-flex items-center gap-2 rounded-full border border-border bg-background px-2.5 py-1 text-xs font-semibold text-foreground transition-colors hover:border-primary hover:text-primary"
                             >
                               <img
-                                src={artisan.avatarUrl}
-                                alt={artisan.name}
+                                src={resolveMediaUrl(artisan.portraitKey)}
+                                alt={artisan.displayName}
                                 className="h-5 w-5 rounded-full object-cover"
                               />
-                              <span>{artisan.name}</span>
+                              <span>{artisan.displayName}</span>
                             </Link>
                           ))}
                         </div>
@@ -293,7 +303,7 @@ export function CraftStories() {
                   {matchingArtisans[0] ? (
                     <Button asChild variant="outline" size="sm">
                       <Link to={`/${activeLang}/artisan/${matchingArtisans[0].slug}`}>
-                        {matchingArtisans[0].name}
+                        {matchingArtisans[0].displayName}
                       </Link>
                     </Button>
                   ) : null}

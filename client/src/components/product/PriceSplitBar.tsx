@@ -1,53 +1,51 @@
 import { useTranslation } from 'react-i18next';
 import { useCurrency } from '@/hooks/useCurrency';
-import type { PriceSplit } from '@/types/domain';
+import type { ProductPrice } from '@/types/domain';
 
 interface PriceSplitBarProps {
-  paise: number;
-  split?: PriceSplit;
+  price: ProductPrice;
 }
 
-const DEFAULT_SPLIT: PriceSplit = {
-  artisanPercent: 68,
-  materialsPercent: 16,
-  logisticsPercent: 8,
-  platformPercent: 8,
-};
-
-export function PriceSplitBar({ paise, split = DEFAULT_SPLIT }: PriceSplitBarProps) {
+export function PriceSplitBar({ price }: PriceSplitBarProps) {
   const { t } = useTranslation();
   const { format } = useCurrency();
+
+  const total = Math.max(1, price.totalMinor);
+  const artisanPct = Math.round((price.artisanPayoutMinor / total) * 100);
+  const materialsPct = Math.round((price.materialsMinor / total) * 100);
+  const packagingPct = Math.round((price.packagingMinor / total) * 100);
+  const platformPct = Math.max(0, 100 - artisanPct - materialsPct - packagingPct);
 
   const segments = [
     {
       key: 'artisan',
       label: t('product.splitArtisan'),
-      percent: split.artisanPercent,
-      amountPaise: Math.round((paise * split.artisanPercent) / 100),
+      percent: artisanPct,
+      amountMinor: price.artisanPayoutMinor,
       colorClass: 'bg-primary',
       dotClass: 'bg-primary',
     },
     {
       key: 'materials',
       label: t('product.splitMaterials'),
-      percent: split.materialsPercent,
-      amountPaise: Math.round((paise * split.materialsPercent) / 100),
+      percent: materialsPct,
+      amountMinor: price.materialsMinor,
       colorClass: 'bg-verified',
       dotClass: 'bg-verified',
     },
     {
       key: 'logistics',
       label: t('product.splitLogistics'),
-      percent: split.logisticsPercent,
-      amountPaise: Math.round((paise * split.logisticsPercent) / 100),
+      percent: packagingPct,
+      amountMinor: price.packagingMinor,
       colorClass: 'bg-ochre',
       dotClass: 'bg-ochre',
     },
     {
       key: 'platform',
       label: t('product.splitPlatform'),
-      percent: split.platformPercent,
-      amountPaise: Math.round((paise * split.platformPercent) / 100),
+      percent: platformPct,
+      amountMinor: price.platformFeeMinor,
       colorClass: 'bg-secondary',
       dotClass: 'bg-secondary',
     },
@@ -73,7 +71,7 @@ export function PriceSplitBar({ paise, split = DEFAULT_SPLIT }: PriceSplitBarPro
             key={segment.key}
             className={segment.colorClass}
             style={{ width: `${segment.percent}%` }}
-            title={`${segment.label}: ${segment.percent}% (${format(segment.amountPaise)})`}
+            title={`${segment.label}: ${segment.percent}% (${format(segment.amountMinor)})`}
           />
         ))}
       </div>
@@ -93,7 +91,7 @@ export function PriceSplitBar({ paise, split = DEFAULT_SPLIT }: PriceSplitBarPro
               <span>{segment.label}</span>
             </dt>
             <dd className="font-semibold tabular-nums text-foreground">
-              {segment.percent}% · {format(segment.amountPaise)}
+              {segment.percent}% · {format(segment.amountMinor)}
             </dd>
           </div>
         ))}
