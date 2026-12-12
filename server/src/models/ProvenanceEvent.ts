@@ -1,4 +1,5 @@
-import mongoose, { Schema, type Document, type Types } from 'mongoose';
+import mongoose, { Schema, type Document, type Model, type Types } from 'mongoose';
+import { getProvenanceConnection } from '../config/db';
 
 export interface IProvenanceEvent extends Document {
   passportId: Types.ObjectId;
@@ -34,8 +35,27 @@ provenanceEventSchema.pre('deleteOne', { document: true, query: true }, forbidMu
 provenanceEventSchema.pre('deleteMany', forbidMutation);
 provenanceEventSchema.pre('findOneAndDelete', forbidMutation);
 
-export const ProvenanceEvent = mongoose.model<IProvenanceEvent>(
+const DefaultProvenanceEvent = mongoose.model<IProvenanceEvent>(
   'ProvenanceEvent',
   provenanceEventSchema,
   'provenanceEvents',
 );
+
+let provenanceModel: Model<IProvenanceEvent> | null = null;
+
+export function getProvenanceEventModel(): Model<IProvenanceEvent> {
+  const conn = getProvenanceConnection();
+  if (conn) {
+    if (!provenanceModel) {
+      provenanceModel = conn.model<IProvenanceEvent>(
+        'ProvenanceEvent',
+        provenanceEventSchema,
+        'provenanceEvents',
+      );
+    }
+    return provenanceModel;
+  }
+  return DefaultProvenanceEvent;
+}
+
+export const ProvenanceEvent = DefaultProvenanceEvent;

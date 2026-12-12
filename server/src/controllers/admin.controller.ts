@@ -2,7 +2,7 @@ import type { Request, Response } from 'express';
 import mongoose from 'mongoose';
 import { z } from 'zod';
 import { AppError } from '../middleware/errorHandler';
-import { Artisan, AuditLog, Passport, Product, ProvenanceEvent } from '../models';
+import { Artisan, AuditLog, Passport, Product, getProvenanceEventModel } from '../models';
 import {
   appendProvenanceEvent,
   createPassport,
@@ -195,8 +195,9 @@ export async function getPassportChain(req: Request, res: Response): Promise<voi
     throw new AppError('Passport not found', 404, 'PASSPORT_NOT_FOUND');
   }
 
+  const ProvenanceModel = getProvenanceEventModel();
   const [events, verification] = await Promise.all([
-    ProvenanceEvent.find({ passportId: passport._id }).sort({ occurredAt: 1, _id: 1 }).lean(),
+    ProvenanceModel.find({ passportId: passport._id }).sort({ occurredAt: 1, _id: 1 }).lean(),
     verifyChain(passport._id),
   ]);
 

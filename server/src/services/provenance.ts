@@ -1,11 +1,12 @@
 import mongoose from 'mongoose';
+import { hasSeparateProvenanceConnection } from '../config/db';
 import { env } from '../config/env';
 import { AppError } from '../middleware/errorHandler';
 import {
   MediaEmbedding,
   Passport,
   Product,
-  ProvenanceEvent,
+  getProvenanceEventModel,
   type DuplicateFlag,
   type IPassport,
 } from '../models';
@@ -53,15 +54,18 @@ export async function appendProvenanceEvent(
   payload: Record<string, unknown>,
   session?: mongoose.ClientSession,
 ) {
-  const lastQuery = ProvenanceEvent.findOne({ passportId }).sort({ occurredAt: -1, _id: -1 });
-  if (session) lastQuery.session(session);
+  const ProvenanceModel = getProvenanceEventModel();
+  const useSession = session && !hasSeparateProvenanceConnection() ? session : undefined;
+
+  const lastQuery = ProvenanceModel.findOne({ passportId }).sort({ occurredAt: -1, _id: -1 });
+  if (useSession) lastQuery.session(useSession);
   const lastEvent = await lastQuery.lean();
 
   const prevHash = lastEvent ? lastEvent.eventHash : 'GENESIS';
   const occurredAt = new Date();
   const eventHash = computeEventHash(prevHash, payload, eventType, occurredAt);
 
-  const [created] = await ProvenanceEvent.create(
+  const [created] = await ProvenanceModel.create(
     [
       {
         passportId,
@@ -72,7 +76,7 @@ export async function appendProvenanceEvent(
         occurredAt,
       },
     ],
-    session ? { session } : undefined,
+    useSession ? { session: useSession } : undefined,
   );
 
   return created;
@@ -81,7 +85,8 @@ export async function appendProvenanceEvent(
 export async function verifyChain(
   passportId: mongoose.Types.ObjectId | string,
 ): Promise<ChainVerificationResult> {
-  const events = await ProvenanceEvent.find({ passportId })
+  const ProvenanceModel = getProvenanceEventModel();
+  const events = await ProvenanceModel.find({ passportId })
     .sort({ occurredAt: 1, _id: 1 })
     .lean();
 
