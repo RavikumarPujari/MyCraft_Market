@@ -19,6 +19,27 @@ export interface ProductImages {
   gallery: string[];
 }
 
+export interface PriceSplit {
+  artisanPercent: number;
+  materialsPercent: number;
+  logisticsPercent: number;
+  platformPercent: number;
+}
+
+export interface VoiceCaption {
+  id: string;
+  startSec: number;
+  endSec: number;
+  originalText: string;
+  translatedText: string;
+}
+
+export interface VoiceNote {
+  languageName: string;
+  durationSec: number;
+  captions: VoiceCaption[];
+}
+
 export interface CraftRef {
   id: string;
   slug: string;
@@ -60,6 +81,9 @@ export interface Product {
   customizable: boolean;
   passportCode: string;
   careNote?: string;
+  imperfectionNote?: string;
+  priceSplit?: PriceSplit;
+  voiceNote?: VoiceNote;
 }
 
 export interface Artisan {

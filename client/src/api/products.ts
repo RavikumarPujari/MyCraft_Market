@@ -38,12 +38,12 @@ export const productsApi = {
     return data;
   },
 
-  async getBySlug(slug: string, lang?: SupportedLang): Promise<Product | null> {
+  async getBySlug(slugOrId: string, lang?: SupportedLang): Promise<Product | null> {
     if (USE_MOCK) {
-      const found = mockProducts.find((p) => p.slug === slug);
+      const found = mockProducts.find((p) => p.slug === slugOrId || p.id === slugOrId);
       return found ? localizeProduct(found, lang) : null;
     }
-    const { data } = await apiClient.get<Product>(`/products/${slug}`, { params: { lang } });
+    const { data } = await apiClient.get<Product>(`/products/${slugOrId}`, { params: { lang } });
     return data;
   },
 };

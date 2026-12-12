@@ -146,24 +146,32 @@ export function Home() {
           <div className="md:col-span-5">
             {featuredProduct ? (
               <div className="overflow-hidden rounded-xl border border-border bg-background shadow-sm">
-                <div className="relative aspect-[4/3] overflow-hidden bg-muted">
+                <Link
+                  to={`/${activeLang}/product/${featuredProduct.slug}`}
+                  className="relative block aspect-[4/3] overflow-hidden bg-muted"
+                >
                   <img
                     src={featuredProduct.images.enhanced}
                     alt={featuredProduct.title}
-                    className="h-full w-full object-cover"
+                    className="h-full w-full object-cover transition-transform duration-300 hover:scale-105"
                   />
                   {featuredProduct.isGi ? (
                     <Badge variant="verified" className="absolute left-3 top-3">
                       {t('home.giRegistered')}
                     </Badge>
                   ) : null}
-                </div>
+                </Link>
                 <div className="space-y-2 p-4">
                   <p className="text-[11px] font-semibold uppercase tracking-wider text-primary">
                     {t('home.featuredStoryLabel')} · {featuredProduct.region.name}
                   </p>
                   <h2 className="font-serif text-xl font-semibold text-foreground">
-                    {featuredProduct.title}
+                    <Link
+                      to={`/${activeLang}/product/${featuredProduct.slug}`}
+                      className="hover:text-primary"
+                    >
+                      {featuredProduct.title}
+                    </Link>
                   </h2>
                   <p className="line-clamp-2 text-sm text-muted-foreground">
                     {featuredProduct.story}
